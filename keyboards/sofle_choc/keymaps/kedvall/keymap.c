@@ -28,12 +28,15 @@ enum custom_keycodes {
 #define QWERTY  PDF(_QWERTY)   // persistent default layer (saved to EEPROM)
 #define COLEMAK PDF(_COLEMAK)
 
-#define TMUX    C(KC_B)       // tmux prefix (Ctrl-B)
+#define HERDR   C(KC_B)       // herdr prefix (Ctrl-B)
 
 // VoiceInk's shortcut, in toggle mode: tap to start dictating, tap again to stop. Plain F18 does things in JetBrains
 // IDEs, so it's sent with all four modifiers held, a combination nothing else binds.
 #define VOICE   HYPR(KC_F18)
 #define ESC_CTL MT(MOD_LCTL, KC_ESC)
+// JetBrains Previous/Next Change, bound in the IDE keymap. Plain F7 is also Step Into while debugging.
+#define CHG_PRV HYPR(KC_F6)
+#define CHG_NXT HYPR(KC_F7)
 // Hold for Opt so AeroSpace's Opt+left-hand bindings stay one per hand. A mod-tap can only tap a plain key, so the
 // F18 here is a placeholder: process_record_user sends VOICE instead.
 #define VOI_OPT MT(MOD_RALT, KC_F18)
@@ -109,24 +112,25 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, KC_LCMD, _______, KC_LOPT,   KC_BSPC, _______, VOI_OPT, XXXXXXX, XXXXXXX
 ),
 /*
- * NAV (red) - hold left thumb
+ * NAV (red) - hold left thumb. F-keys sit over SYM's numbers (F5 = NAV + the key that's 5 on SYM).
+ * CapsWd: capitals until the next space/punctuation; - types _ meanwhile. Shift+CapsWd = Caps Lock.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Esc  |      |      |      |      |      |                    |      |      |      |      |      | Bspc |
+ * | F11  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | F12  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Tab  | Opt  | Ctrl |Shift | Cmd  | Caps |-------.    ,-------|      | Left | Down |  Up  | Right| Del  |
+ * | Tab  | Opt  | Ctrl |Shift | Cmd  |CapsWd|-------.    ,-------|      | Left | Down |  Up  | Right| Del  |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |Shift |      |      |      |      | ^B   |-------|    |-------|      |      | PgDn | PgUp |      | Shift|
+ * |Shift |      |      |ChgPrv|ChgNxt| ^B   |-------|    |-------|      |      | PgDn | PgUp |      | Shift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *            |      |      |      |      | /       /       \ Tab  \  |      |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_NAV] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-    _______, KC_LOPT, KC_LCTL, KC_LSFT, KC_LCMD, KC_CAPS,                     KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, XXXXXXX, KC_DEL,
-    _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TMUX,    _______,   _______, XXXXXXX, KC_PGDN, KC_PGUP, XXXXXXX, XXXXXXX, _______,
+    KC_F11,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F12,
+    _______, KC_LOPT, KC_LCTL, KC_LSFT, KC_LCMD, CW_TOGG,                     KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, XXXXXXX, KC_DEL,
+    _______, XXXXXXX, XXXXXXX, CHG_PRV, CHG_NXT, HERDR,   _______,   _______, XXXXXXX, KC_PGDN, KC_PGUP, XXXXXXX, XXXXXXX, _______,
                       _______, _______, _______, _______, _______,   KC_TAB,  _______, _______, _______, _______
 ),
 /*
@@ -175,6 +179,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
+        case CW_TOGG: // Shift = the alternate function, like Shift+Backspace = Del
+            if (!(get_mods() & MOD_MASK_SHIFT)) return true;
+            if (record->event.pressed) tap_code(KC_CAPS);
+            return false;
         case VOI_OPT:
             if (!record->tap.count) return true; // held: plain Opt
             if (record->event.pressed) tap_code16(VOICE);

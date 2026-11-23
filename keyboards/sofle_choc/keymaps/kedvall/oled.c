@@ -44,6 +44,7 @@ typedef struct {
     uint8_t mode;
     uint8_t jump_count; // bumped on every Space press
     bool    screen_on;  // whether the master's screen is on
+    bool    caps_word;  // only the master knows; QMK doesn't sync it
 } oled_sync_t;
 
 static oled_sync_t sync_state;
@@ -86,6 +87,7 @@ void oled_housekeeping_user(void) {
         static oled_sync_t last_sent;
         static uint32_t    last_sync;
         sync_state.screen_on = is_oled_on();
+        sync_state.caps_word = is_caps_word_on();
         if (memcmp(&sync_state, &last_sent, sizeof(sync_state)) != 0 || timer_elapsed32(last_sync) > 1000) {
             if (transaction_rpc_send(USER_SYNC_OLED, sizeof(sync_state), &sync_state)) {
                 last_sent = sync_state;
@@ -218,7 +220,7 @@ static void u8_to_str(uint8_t n, char out[4]) {
 // Left screen: status panel
 //
 //   NAV            QWERTY
-//   (2x size)        CAPS
+//   (2x size)        CAPS     <- or WORD while Caps Word is on
 //
 //   ⌘cmd  ⌥opt  ⌃ctl  ⇧sft     <- boxed while held
 // ---------------------------------------------------------------------------
@@ -237,7 +239,11 @@ static void render_status(void) {
     const char *base = get_highest_layer(default_layer_state) == _COLEMAK ? "COLEMAK" : "QWERTY";
     draw_str(SCREEN_W - (int)strlen(base) * 6, 0, base, false);
 
-    if (host_keyboard_led_state().caps_lock) draw_label(SCREEN_W - 4 * 6 - 2, 1, "CAPS", true);
+    if (host_keyboard_led_state().caps_lock) {
+        draw_label(SCREEN_W - 4 * 6 - 2, 1, "CAPS", true);
+    } else if (sync_state.caps_word) {
+        draw_label(SCREEN_W - 4 * 6 - 2, 1, "WORD", true);
+    }
 
     static const struct {
         uint8_t mask;
@@ -260,32 +266,35 @@ static void render_status(void) {
 
 typedef struct {
     uint8_t     cells[4][12];
-    const char *top_left;  // optional text instead of row 0 (for F-keys)
-    const char *top_right;
+    uint8_t     text_row;   // row drawn as the two strings below instead of cells (for F-keys)
+    const char *text_left;  // NULL = no text row
+    const char *text_right;
+    bool        sofle_only; // text row is on the number row, which Corne mode switches off
 } cheat_sheet_t;
 
 static const cheat_sheet_t nav_sheet = {{
     {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
-    {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    G_BSPC},
-    {' ', G_OPT, G_CTL, G_SFT, G_CMD, G_CAPS,     ' ', G_LEFT, G_DOWN, G_UP,   G_RGHT, G_DEL},
-    {' ', ' ',   ' ',   ' ',   ' ',   'B' | INV,  ' ', ' ',    G_PGDN, G_PGUP, ' ',    ' '},
-}, NULL, NULL};
+    {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
+    {' ', G_OPT, G_CTL, G_SFT, G_CMD, 'W' | INV,  ' ', G_LEFT, G_DOWN, G_UP,   G_RGHT, G_DEL},
+    {' ', ' ',   ' ',   '<' | INV, '>' | INV, 'B' | INV,  ' ', ' ',    G_PGDN, G_PGUP, ' ',    ' '},
+}, 1, "F11 F1-5", "F6-10 F12", false};
 
 static const cheat_sheet_t sym_sheet = {{
     {' ',   ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', ' '},
     {'`',   '1', '2', '3', '4', '5',              '6', '7', '8', '9', '0', G_BSPC},
     {' ',   '!', '@', '#', '$', '%',              '^', '&', '*', '(', ')', '|'},
     {' ',   '=', '-', '+', '{', '}',              '[', ']', ';', ':', '\\', ' '},
-}, "F12 F1-F5", "F6-F11"};
+}, 0, "F12 F1-F5", "F6-F11", true};
 
-// Boxed letters are "special": Boot, QWERTY, Colemak, OLED mode, c = Corne mode on/off.
+// Boxed letters are "special": Boot, QWERTY, Colemak, OLED mode, c = Corne mode on/off. On NAV: W = Caps Word,
+// B = herdr prefix, </> = JetBrains previous/next change.
 // RGB: * on/off, H/h hue, S/s saturation, B/b brightness, >/< effect.
 static const cheat_sheet_t adjust_sheet = {{
     {' ',       ' ', ' ',       ' ',       ' ',       ' ',     ' ', ' ',    ' ',    ' ',    ' ', ' '},
     {'!' | INV, ' ', 'Q' | INV, 'C' | INV, 'O' | INV, 'c' | INV, ' ', ' ',    ' ',    ' ',    ' ', ' '},
     {'*',       'H', 'S',       'B',       '>',       ' ',     ' ', '-',    'x',    '+',    ' ', ' '},
     {' ',       'h', 's',       'b',       '<',       ' ',     ' ', G_PREV, 'p',    G_PLAY, ' ', ' '},
-}, NULL, NULL};
+}, 0, NULL, NULL, false};
 
 static int cheat_cell_x(uint8_t col) {
     return col < 6 ? 2 + col * 10 : 70 + (col - 6) * 10;
@@ -294,9 +303,11 @@ static int cheat_cell_x(uint8_t col) {
 static void render_cheat(uint8_t layer) {
     const cheat_sheet_t *sheet = layer == _SYM ? &sym_sheet : layer == _ADJUST ? &adjust_sheet : &nav_sheet;
     for (uint8_t row = 0; row < 4; row++) {
-        if (row == 0 && sheet->top_left) {
-            draw_str(2, 0, sheet->top_left, false);
-            draw_str(70, 0, sheet->top_right, false);
+        if (row == sheet->text_row && sheet->text_left) {
+            if (!(sheet->sofle_only && layer_state_is(_CORNE))) {
+                draw_str(2, row, sheet->text_left, false);
+                draw_str(70, row, sheet->text_right, false);
+            }
             continue;
         }
         for (uint8_t col = 0; col < 12; col++) {

@@ -8,3 +8,6 @@ WPM_ENABLE = yes
 
 # Shift+Backspace = Delete (see keymap.c)
 KEY_OVERRIDE_ENABLE = yes
+
+# NAV+G: capitals for one word; Shift+NAV+G = Caps Lock (see keymap.c)
+CAPS_WORD_ENABLE = yes
