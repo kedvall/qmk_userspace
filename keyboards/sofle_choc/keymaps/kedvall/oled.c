@@ -61,7 +61,8 @@ static void sync_slave_handler(uint8_t in_len, const void *in_data, uint8_t out_
 }
 
 void eeconfig_init_user(void) { // runs when EEPROM is reset/initialised
-    user_config.raw = 0;
+    user_config.raw   = 0;
+    user_config.corne = true; // Corne-size is the layout being learned; the full Sofle is the opt-in
     eeconfig_update_user(user_config.raw);
 }
 
