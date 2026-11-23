@@ -38,6 +38,10 @@ enum custom_keycodes {
 // F18 here is a placeholder: process_record_user sends VOICE instead.
 #define VOI_OPT MT(MOD_RALT, KC_F18)
 
+// Shift+Backspace = forward Delete, like Fn+Backspace on a Mac keyboard. Keeps NAV+Backspace free for Tab.
+const key_override_t shift_bspc_del = ko_make_basic(MOD_MASK_SHIFT, KC_BSPC, KC_DEL);
+const key_override_t *key_overrides[] = { &shift_bspc_del };
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /*
  * QWERTY
@@ -115,7 +119,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
  * |Shift |      |      |      |      | ^B   |-------|    |-------|      |      | PgDn | PgUp |      | Shift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      |      |      | /       /       \      \  |      | Del  |      |      |
+ *            |      |      |      |      | /       /       \ Tab  \  |      |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_NAV] = LAYOUT(
@@ -123,7 +127,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
     _______, KC_LOPT, KC_LCTL, KC_LSFT, KC_LCMD, KC_CAPS,                     KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, XXXXXXX, KC_DEL,
     _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, TMUX,    _______,   _______, XXXXXXX, KC_PGDN, KC_PGUP, XXXXXXX, XXXXXXX, _______,
-                      _______, _______, _______, _______, _______,   _______, _______, KC_DEL,  _______, _______
+                      _______, _______, _______, _______, _______,   KC_TAB,  _______, _______, _______, _______
 ),
 /*
  * SYM (blue) - hold right thumb
