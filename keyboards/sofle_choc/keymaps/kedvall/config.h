@@ -39,6 +39,8 @@
 // (i.e. mid-sentence), it's a tap right away - no wait for release and no
 // chance of turning into NAV/SYM. Pause first to use it as a layer key.
 #define FLOW_TAP_TERM 150
+// Lets get_hold_on_other_key_press (keymap.c) make Esc/Ctrl a Ctrl at once when it's part of an Opt chord.
+#define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
 
 // ---- OLEDs (see oled.c) ----
 // Screens stay on for 30 min after the last keypress. They also switch off

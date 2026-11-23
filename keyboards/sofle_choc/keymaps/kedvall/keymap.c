@@ -30,6 +30,14 @@ enum custom_keycodes {
 
 #define TMUX    C(KC_B)       // tmux prefix (Ctrl-B)
 
+// VoiceInk's shortcut, in toggle mode: tap to start dictating, tap again to stop. Plain F18 does things in JetBrains
+// IDEs, so it's sent with all four modifiers held, a combination nothing else binds.
+#define VOICE   HYPR(KC_F18)
+#define ESC_CTL MT(MOD_LCTL, KC_ESC)
+// Hold for Opt so AeroSpace's Opt+left-hand bindings stay one per hand. A mod-tap can only tap a plain key, so the
+// F18 here is a placeholder: process_record_user sends VOICE instead.
+#define VOI_OPT MT(MOD_RALT, KC_F18)
+
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /*
  * QWERTY
@@ -39,7 +47,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * | ESC  |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * | Tab  |   A  |   S  |   D  |   F  |   G  |-------.    ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
- * |------+------+------+------+------+------|  Play |    | Play  |------+------+------+------+------+------|
+ * |------+------+------+------+------+------| Voice |    | Play  |------+------+------+------+------+------|
  * |LShift|   Z  |   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  |   /  |RShift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *            | Ctrl | Opt  | Cmd  |NAV/Ent| /Enter /       \Space \  |SYM/Spc| Cmd | Opt  | Ctrl |
@@ -49,7 +57,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
     KC_ESC,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                        KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSPC,
     KC_TAB,  KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                        KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
-    KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_MPLY,   KC_MPLY, KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
+    KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    VOICE,     KC_MPLY, KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
                       KC_LCTL, KC_LOPT, KC_LCMD, NAV_ENT, KC_ENT,    KC_SPC,  SYM_SPC, KC_RCMD, KC_ROPT, KC_RCTL
 ),
 /*
@@ -60,7 +68,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * | ESC  |   Q  |   W  |   F  |   P  |   G  |                    |   J  |   L  |   U  |   Y  |   ;  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * | Tab  |   A  |   R  |   S  |   T  |   D  |-------.    ,-------|   H  |   N  |   E  |   I  |   O  |  '   |
- * |------+------+------+------+------+------|  Play |    | Play  |------+------+------+------+------+------|
+ * |------+------+------+------+------+------| Voice |    | Play  |------+------+------+------+------+------|
  * |LShift|   Z  |   X  |   C  |   V  |   B  |-------|    |-------|   K  |   M  |   ,  |   .  |   /  |RShift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *            | Ctrl | Opt  | Cmd  |NAV/Ent| /Enter /       \Space \  |SYM/Spc| Cmd | Opt  | Ctrl |
@@ -70,31 +78,31 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
     KC_ESC,  KC_Q,    KC_W,    KC_F,    KC_P,    KC_G,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_SCLN, KC_BSPC,
     KC_TAB,  KC_A,    KC_R,    KC_S,    KC_T,    KC_D,                        KC_H,    KC_N,    KC_E,    KC_I,    KC_O,    KC_QUOT,
-    KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_MPLY,   KC_MPLY, KC_K,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
+    KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    VOICE,     KC_MPLY, KC_K,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
                       KC_LCTL, KC_LOPT, KC_LCMD, NAV_ENT, KC_ENT,    KC_SPC,  SYM_SPC, KC_RCMD, KC_ROPT, KC_RCTL
 ),
 /*
  * CORNE mode - laid over QWERTY/Colemak to practise on a Corne-size board (3 rows x 6 columns + 3 thumbs per side).
  * Letters come from the base layer underneath; the number row and two outer thumb keys per side are off.
- * Numbers/backtick are on SYM. Knobs still work.
+ * Numbers/backtick are on SYM. Knobs still work. Esc/Ct: tap Esc, hold Ctrl. Voi/Op: tap VoiceInk, hold Opt.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |  --  |  --  |  --  |  --  |  --  |  --  |                    |  --  |  --  |  --  |  --  |  --  |  --  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Tab  |      |      |      |      |      |                    |      |      |      |      |      | Esc  |
+ * | Tab  |      |      |      |      |      |                    |      |      |      |      |      | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Ctrl |      |      |      |      |      |-------.    ,-------|      |      |      |      |      |  '   |
+ * |Esc/Ct|      |      |      |      |      |-------.    ,-------|      |      |      |      |      |  '   |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
  * |Shift |      |      |      |      |      |-------|    |-------|      |      |      |      |      |Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |  --  |  --  | Cmd  |NAV/Ent| / Opt  /       \ Opt  \  |SYM/Spc| Bspc|  --  |  --  |
+ *            |  --  |  --  | Cmd  |NAV/Ent| / Opt  /       \ Bspc \  |SYM/Spc|Voi/Op|  --  |  --  |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_CORNE] = LAYOUT(
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-    KC_TAB,  _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, KC_ESC,
-    KC_LCTL, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    KC_TAB,  _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, KC_BSPC,
+    ESC_CTL, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
     _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______,
-                      XXXXXXX, XXXXXXX, KC_LCMD, _______, KC_LOPT,   KC_ROPT, _______, KC_BSPC, XXXXXXX, XXXXXXX
+                      XXXXXXX, XXXXXXX, KC_LCMD, _______, KC_LOPT,   KC_BSPC, _______, VOI_OPT, XXXXXXX, XXXXXXX
 ),
 /*
  * NAV (red) - hold left thumb
@@ -163,6 +171,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
+        case VOI_OPT:
+            if (!record->tap.count) return true; // held: plain Opt
+            if (record->event.pressed) tap_code16(VOICE);
+            return false;
         case OLED_NXT:
             if (record->event.pressed) oled_next_mode();
             return false; // handled, nothing to send to the computer
@@ -190,6 +202,12 @@ void keyboard_post_init_user(void) {
 
 void housekeeping_task_user(void) {
     oled_housekeeping_user();
+}
+
+// With Opt already held, Esc/Ctrl is always Ctrl as soon as another key goes down (Ctrl+Opt chords for herdr).
+// Esc never makes sense in that chord, and normally Ctrl only wins once that other key is released.
+bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
+    return keycode == ESC_CTL && (get_mods() & MOD_MASK_ALT);
 }
 
 // Holding both NAV and SYM turns on ADJUST.
