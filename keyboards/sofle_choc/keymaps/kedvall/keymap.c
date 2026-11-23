@@ -177,7 +177,32 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 ),
 };
 
+// Which special key (if any) a press types, for the left screen. Tap-hold keys only count when tapped.
+static uint8_t special_key(uint16_t keycode, keyrecord_t *record) {
+    if (keycode == VOICE) return SK_VOICE;
+    if (keycode == VOI_OPT) return record->tap.count ? SK_VOICE : SK_NONE;
+    if (IS_QK_MOD_TAP(keycode)) {
+        if (!record->tap.count) return SK_NONE;
+        keycode = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
+    } else if (IS_QK_LAYER_TAP(keycode)) {
+        if (!record->tap.count) return SK_NONE;
+        keycode = QK_LAYER_TAP_GET_TAP_KEYCODE(keycode);
+    }
+    switch (keycode) {
+        case KC_ESC:  return SK_ESC;
+        case KC_TAB:  return SK_TAB;
+        case KC_ENT:  return SK_ENT;
+        case KC_BSPC: return get_mods() & MOD_MASK_SHIFT ? SK_DEL : SK_BSPC; // Shift turns it into Del (key override)
+        case KC_DEL:  return SK_DEL;
+        default:      return SK_NONE;
+    }
+}
+
 bool process_record_user(uint16_t keycode, keyrecord_t *record) {
+    if (record->event.pressed) {
+        uint8_t key = special_key(keycode, record);
+        if (key != SK_NONE) oled_special_pressed(key);
+    }
     switch (keycode) {
         case CW_TOGG: // Shift = the alternate function, like Shift+Backspace = Del
             if (!(get_mods() & MOD_MASK_SHIFT)) return true;

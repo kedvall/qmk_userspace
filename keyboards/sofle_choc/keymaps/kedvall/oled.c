@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // OLED screens (128x32 each, horizontal):
-//   Left  = status panel: big layer name, QWERTY/Colemak, Caps, held modifiers.
+//   Left  = status panel: big layer name, QWERTY/Colemak, Caps, held modifiers, last special key pressed.
 //   Right = one of four modes, cycled with OLED_NXT on the ADJUST layer and
 //           saved to EEPROM: Luna -> Bongo Cat -> WPM graph -> cheat sheet.
 //           While NAV/SYM/ADJUST is held, it always shows that layer's cheat sheet.
@@ -27,6 +27,9 @@
 
 enum oled_mode { MODE_LUNA, MODE_BONGO, MODE_WPM, MODE_CHEAT, MODE_COUNT };
 
+// Keys flashed on the left screen when pressed (see special_key in keymap.c)
+enum special_key { SK_NONE, SK_ESC, SK_TAB, SK_ENT, SK_BSPC, SK_DEL, SK_VOICE };
+
 // QMK reserves 4 bytes of EEPROM for the keymap's own settings.
 typedef union {
     uint32_t raw;
@@ -43,12 +46,15 @@ static user_config_t user_config;
 typedef struct {
     uint8_t mode;
     uint8_t jump_count; // bumped on every Space press
+    uint8_t special_key;
+    uint8_t special_count; // bumped on every special key press, so repeats of the same key re-flash
     bool    screen_on;  // whether the master's screen is on
     bool    caps_word;  // only the master knows; QMK doesn't sync it
 } oled_sync_t;
 
 static oled_sync_t sync_state;
 static uint32_t    jump_timer;
+static uint32_t    special_timer;
 
 static void sync_slave_handler(uint8_t in_len, const void *in_data, uint8_t out_len, void *out_data) {
     if (in_len == sizeof(sync_state)) memcpy(&sync_state, in_data, sizeof(sync_state));
@@ -74,6 +80,11 @@ void oled_next_mode(void) {
 
 void oled_space_pressed(void) {
     sync_state.jump_count++;
+}
+
+void oled_special_pressed(uint8_t key) {
+    sync_state.special_key = key;
+    sync_state.special_count++;
 }
 
 // WPM history for the graph: one sample per second, kept on both halves.
@@ -108,11 +119,15 @@ void oled_housekeeping_user(void) {
         master_was_on = sync_state.screen_on;
     }
 
-    // Both halves: start a jump when the jump counter changes.
-    static uint8_t jumps_seen;
+    // Both halves: start a jump / special-key flash when its counter changes.
+    static uint8_t jumps_seen, specials_seen;
     if (sync_state.jump_count != jumps_seen) {
         jumps_seen = sync_state.jump_count;
         jump_timer = timer_read32();
+    }
+    if (sync_state.special_count != specials_seen) {
+        specials_seen = sync_state.special_count;
+        special_timer = timer_read32();
     }
 
     static uint32_t sample_timer;
@@ -221,7 +236,7 @@ static void u8_to_str(uint8_t n, char out[4]) {
 //
 //   NAV            QWERTY
 //   (2x size)        CAPS     <- or WORD while Caps Word is on
-//
+//                   ⌫bspc     <- last special key, boxed for a moment after it's pressed
 //   ⌘cmd  ⌥opt  ⌃ctl  ⇧sft     <- boxed while held
 // ---------------------------------------------------------------------------
 
@@ -243,6 +258,19 @@ static void render_status(void) {
         draw_label(SCREEN_W - 4 * 6 - 2, 1, "CAPS", true);
     } else if (sync_state.caps_word) {
         draw_label(SCREEN_W - 4 * 6 - 2, 1, "WORD", true);
+    }
+
+    static const char special_labels[][7] = {
+        [SK_ESC]   = {G_ESC, 'e', 's', 'c', 0},
+        [SK_TAB]   = {G_TAB, 't', 'a', 'b', 0},
+        [SK_ENT]   = "enter",
+        [SK_BSPC]  = {G_BSPC, 'b', 's', 'p', 'c', 0},
+        [SK_DEL]   = {G_DEL, 'd', 'e', 'l', 0},
+        [SK_VOICE] = "voice",
+    };
+    if (sync_state.special_key != SK_NONE && timer_elapsed32(special_timer) < 800) {
+        const char *label = special_labels[sync_state.special_key];
+        draw_label(SCREEN_W - (int)strlen(label) * 6 - 2, 2, label, true);
     }
 
     static const struct {
