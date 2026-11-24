@@ -6,12 +6,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap">
 <style>
-/* One A4 landscape page: Colemak-DH base + shortcuts on top, NAV + SYM, then ADJUST + knobs. Ink-light. */
+/* One A4 landscape page: Colemak-DH base + shortcuts on top, then the NAV, SYM, NUM and ADJUST layers. Ink-light. */
 :root {
   --ink: #1d2128;
   --muted: #6b7280;
   --line: #9aa1ab;
-  --mod: #e6e9ee;     /* modifiers */
+  --mod: #d6ecd9;     /* modifiers */
+  --none: #eceef1;    /* keys that do nothing: a faint outline only */
   --layer: #d5def0;   /* layer keys */
   --held: #1d2128;    /* the key being held for this layer */
   --home: #fff6d6;    /* home row */
@@ -46,8 +47,7 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
   font-size: calc(var(--u) * 0.24); font-weight: 600; }
 .key.big { font-family: var(--mono); font-size: calc(var(--u) * 0.44); font-weight: 700; }
 .key small { display: block; font-size: calc(var(--u) * 0.165); font-weight: 500; color: var(--muted); margin-top: 1px; }
-.key.blank { border-style: dashed; border-color: #d3d7dd; }
-.key.off { border-color: #e6e8eb; background: #f3f4f6; }
+.key.blank { border-style: dashed; border-color: #b8bec7; }
 .key .q { position: absolute; top: 2px; left: 4px; font-family: var(--sans); font-size: calc(var(--u) * 0.17);
   font-weight: 600; color: #8a9099; }
 .key.mod { background: var(--mod); }
@@ -56,16 +56,26 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
 .key.held small { color: #c9ced6; }
 .key.home { background: var(--home); }
 .key.bump { box-shadow: inset 0 -3px 0 -1px var(--ink); }
+.key.tight { font-size: calc(var(--u) * 0.19); }
 .key.warn { border: 1.5px solid #b42318; color: #b42318; }
 
-.notes { font-size: 7.6pt; line-height: 1.35; display: grid; gap: 0.1in; }
+.notes { font-size: 7.6pt; line-height: 1.3; display: grid; gap: 0.06in; }
 .notes section { display: grid; gap: 0.02in; align-content: start; }
 .notes h3 { margin: 0 0 0.02in; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.08em; }
 .notes dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; column-gap: 0.1in; row-gap: 0.015in; }
 .notes dt { font-family: var(--mono); font-size: 7pt; font-weight: 700; white-space: nowrap; }
 .notes dd { margin: 0; }
-.legend { display: flex; flex-wrap: wrap; gap: 0.12in; font-size: 7pt; color: var(--muted); align-items: center; }
-.legend i { display: inline-block; width: 0.16in; height: 0.12in; border: 1px solid var(--line); border-radius: 2px; vertical-align: -1px; margin-right: 0.04in; }
+.notes dd.nowrap { white-space: nowrap; }
+.ws { border-collapse: collapse; margin: 0.01in 0; }
+.ws th { font-size: 6.5pt; font-weight: 600; color: var(--muted); text-align: left; padding: 0 0.06in 0 0; }
+.ws td { padding: 0 0.06in 0 0; }
+.ws td:nth-child(3n+1) { font-family: var(--mono); font-weight: 700; }
+.ws td:nth-child(3n+2) { font-family: var(--mono); color: var(--muted); }
+.ws td:nth-child(3) { padding-right: 0.2in; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.06in 0.2in; margin-top: 0.12in; font-size: 7.5pt; align-items: center; }
+.legend span { display: inline-flex; align-items: center; }
+.legend i { display: inline-block; width: 0.24in; height: 0.18in; border: 1px solid var(--line); border-radius: 3px; margin-right: 0.06in; }
+.legend i.none, .key.off { border-color: var(--none); background: none; }
 .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25in; }
 </style>
 </head>
@@ -73,21 +83,19 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
 <div class="page">
   <header>
     <h1>Sofle Choc · Colemak-DH</h1>
-    <p>Corne mode (3×6 + 3 thumbs). Blank = same as base. Hold a home-row key for the modifier under its letter.</p>
+    <p>Corne mode (3×6 + 3 thumbs). Hold a home-row key for the modifier under its letter.</p>
   </header>
 
   <div class="row top">
     <div>
       <h2>Base <span>Colemak-DH. Hold the modifier on the hand opposite the key it goes with.</span></h2>
       <div class="kb" id="base"></div>
-      <div class="legend" style="margin-top:0.08in; max-width:5.8in">
-        <span><i style="background:var(--home)"></i>home row (bumps on T, N)</span>
+      <div class="legend">
         <span><i style="background:var(--mod)"></i>modifier</span>
         <span><i style="background:var(--layer)"></i>layer key</span>
         <span><i style="background:var(--held)"></i>held for this layer</span>
-        <span><i style="border-style:dashed"></i>same as base</span>
-        <span><i style="background:#f3f4f6;border-color:#e6e8eb"></i>does nothing</span>
-        <span><b style="color:#8a9099">corner</b> = QWERTY key</span>
+        <span><i style="border-style:dashed;border-color:#b8bec7"></i>same as base</span>
+        <span><i class="none"></i>does nothing</span>
       </div>
     </div>
     <div class="notes">
@@ -96,42 +104,42 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
           <h3>Keyboard</h3>
           <dl>
             <dt>W + F</dt><dd>Q (press together)</dd>
-            <dt>Cmd-Tab</dt><dd>hold S, tap the Tab thumb</dd>
             <dt>NAV + Bspc</dt><dd>Delete</dd>
             <dt>NAV + G</dt><dd>Caps Word</dd>
-            <dt>NAV + SYM</dt><dd>Adjust layer</dd>
-            <dt>On QWERTY</dt><dd>Opt + J K L ; send N E I O</dd>
+            <dt>NUM + SYM</dt><dd>Adjust layer</dd>
+            <dt>On QWERTY</dt><dd class="nowrap">Opt + letters type Colemak-DH</dd>
           </dl>
         </section>
         <section>
-          <h3>Knobs &amp; screens</h3>
+          <h3>herdr</h3>
           <dl>
-            <dt>Left knob</dt><dd>volume · click: mute</dd>
-            <dt>Right knob</dt><dd>scroll · click: play · NAV: track</dd>
-            <dt>Left screen</dt><dd>layer, held mods, last special key</dd>
-            <dt>Right screen</dt><dd>letters, or the held layer's sheet</dd>
-            <dt>Adjust + OLED</dt><dd>right screen: sheet ↔ Bongo Cat</dd>
+            <dt>Ctrl + Opt + E / I</dt><dd>pane ↓ / ↑</dd>
+            <dt>Ctrl + Opt + N / O</dt><dd>tab ← / →</dd>
+            <dt>Ctrl-B, then N / O</dt><dd>pane ← / →</dd>
           </dl>
         </section>
       </div>
       <section>
         <h3>AeroSpace</h3>
         <dl>
-          <dt>Opt N E I O</dt><dd>focus ← ↓ ↑ → (Opt = left ring finger)</dd>
-          <dt>Opt Shift N E I O</dt><dd>move window ← ↓ ↑ →</dd>
-          <dt>Opt C D S T</dt><dd>Console · IDE · Spotify · Teams (Opt = right ring)</dd>
-          <dt>Opt 1–9</dt><dd>workspace (NUM + left-ring Opt) · Shift: send window</dd>
-          <dt>Opt Tab · / ,</dt><dd>previous workspace · tiles, accordion</dd>
-          <dt>NUM Opt − / +</dt><dd>shrink / grow window</dd>
-          <dt>Opt Shift ;</dt><dd>service mode (then Opt Shift N E I O: join)</dd>
+          <dt>Opt + N E I O</dt><dd>focus ← ↓ ↑ →</dd>
+          <dt>Opt + Shift + N E I O</dt><dd>move window ← ↓ ↑ →</dd>
+          <dt>Opt + key below</dt><dd>go to workspace</dd>
+          <dt>Opt + Shift + key below</dt><dd>send window to workspace</dd>
         </dl>
-      </section>
-      <section>
-        <h3>herdr</h3>
+        <table class="ws">
+          <tr><th>DH</th><th>QW</th><th>Main screen</th><th>DH</th><th>QW</th><th>Vertical screen</th></tr>
+          <tr><td>T</td><td>F</td><td>IDE</td><td>P</td><td>R</td><td>console</td></tr>
+          <tr><td>S</td><td>D</td><td>browser</td><td>F</td><td>E</td><td>general</td></tr>
+          <tr><td>R</td><td>S</td><td>tools</td><td>W</td><td>W</td><td>Teams, Outlook</td></tr>
+          <tr><td>A</td><td>A</td><td>spare</td><td>Q</td><td>Q</td><td>Spotify</td></tr>
+        </table>
         <dl>
-          <dt>Ctrl Opt E / I</dt><dd>pane ↓ / ↑ (left pinky + ring)</dd>
-          <dt>Ctrl Opt N / O</dt><dd>tab ← / →</dd>
-          <dt>Ctrl-B, then h j k l</dt><dd>same moves via prefix (p / n: tabs)</dd>
+          <dt>NUM + Opt + 1–9</dt><dd>extra workspaces</dd>
+          <dt>Opt + Tab</dt><dd>previous workspace</dd>
+          <dt>Opt + / or ,</dt><dd>tiles or accordion layout</dd>
+          <dt>NUM + Opt + − / +</dt><dd>shrink / grow window</dd>
+          <dt>Opt + Shift + ;</dt><dd>service mode, then Opt + Shift + N E I O: join</dd>
         </dl>
       </section>
     </div>
@@ -154,7 +162,7 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
       <div class="kb m" id="num"></div>
     </div>
     <div>
-      <h2>Adjust <span>hold NAV + SYM</span></h2>
+      <h2>Adjust <span>hold both inner thumbs (NUM + SYM)</span></h2>
       <div class="kb m" id="adj"></div>
     </div>
   </div>
@@ -190,7 +198,7 @@ const layers = {
       [_, off, off, K('Prev', 'change'), K('Next', 'change'), K('^B', 'herdr'),
        off, K('Home'), K('PgDn'), K('PgUp'), K('End'), _],
     ],
-    thumbs: [_, K('NAV', 'held', 'held'), _, K('Adjust', '', 'layer'), _, _],
+    thumbs: [_, K('NAV', 'held', 'held'), _, _, _, _],
   },
   sym: {
     rows: [
@@ -198,7 +206,7 @@ const layers = {
       [_, ...letters('! @ # $ %'), ...letters('^ & * ( ) |')],
       [_, ...letters('= ~ + { }'), ...letters('[ ] _ - \\'), _],
     ],
-    thumbs: [_, K('Adjust', '', 'layer'), _, K('SYM', 'held', 'held'), _, _],
+    thumbs: [_, _, K('Adjust', '', 'layer'), K('SYM', 'held', 'held'), _, _],
   },
   num: {
     rows: [
@@ -206,15 +214,15 @@ const layers = {
       [_, K('Ctrl', '', 'mod'), K('Opt', '', 'mod'), K('Cmd', '', 'mod'), off, off, ...letters(': 4 5 6 +'), off],
       [_, off, off, off, off, off, ...letters(', 1 2 3 ='), _],
     ],
-    thumbs: [_, _, K('NUM', 'held', 'held'), K('.', '', 'big'), K('0', '', 'big'), _],
+    thumbs: [_, _, K('NUM', 'held', 'held'), K('Adjust', '', 'layer'), K('0', '', 'big'), K('.', '', 'big')],
   },
   adj: {
     rows: [
-      [K('Boot', 'flash', 'warn'), off, K('Qwerty', 'base'), K('Colemak', 'base'), K('OLED', 'mode'), K('Corne', 'on/off'), off, off, off, off, off, off],
+      [K('Boot', 'flash', 'warn'), off, K('Qwerty', 'base', 'tight'), K('Colemak', 'base', 'tight'), K('OLED', 'mode'), K('Corne', 'on/off'), off, off, off, off, off, off],
       [K('RGB', 'on/off'), K('Hue+'), K('Sat+'), K('Bri+'), K('Effect', 'next'), off, off, K('Vol−'), K('Mute'), K('Vol+'), off, off],
       [off, K('Hue−'), K('Sat−'), K('Bri−'), K('Effect', 'prev'), off, off, K('Prev'), K('Play'), K('Next'), off, off],
     ],
-    thumbs: [_, K('NAV', 'held', 'held'), _, K('SYM', 'held', 'held'), _, _],
+    thumbs: [_, _, K('NUM', 'held', 'held'), K('SYM', 'held', 'held'), _, _],
   },
 };
 
