@@ -35,19 +35,21 @@ header p { margin: 0; font-size: 7.5pt; color: var(--muted); }
 h2 { margin: 0 0 0.05in; font-size: 8pt; text-transform: uppercase; letter-spacing: 0.08em; }
 h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--muted); margin-left: 0.4em; }
 
-.kb { --u: 0.48in; --g: 0.035in; display: grid; gap: var(--g);
+.kb { --u: 0.44in; --g: 0.035in; display: grid; gap: var(--g);
   grid-template-columns: repeat(6, var(--u)) calc(var(--u) * 0.55) repeat(6, var(--u));
   grid-template-rows: repeat(4, calc(var(--u) * 0.8)); }
-.kb.m { --u: 0.385in; }
+.kb.m { --u: 0.37in; }
 .kb.s { --u: 0.36in; }
 .kb.s .key { font-size: calc(var(--u) * 0.21); }
-.key { border: 1px solid var(--line); border-radius: 4px; display: flex; flex-direction: column; align-items: center;
+.key { position: relative; border: 1px solid var(--line); border-radius: 4px; display: flex; flex-direction: column; align-items: center;
   justify-content: center; text-align: center; line-height: 1.05; padding: 1px; overflow: hidden;
   font-size: calc(var(--u) * 0.24); font-weight: 600; }
 .key.big { font-family: var(--mono); font-size: calc(var(--u) * 0.44); font-weight: 700; }
 .key small { display: block; font-size: calc(var(--u) * 0.165); font-weight: 500; color: var(--muted); margin-top: 1px; }
 .key.blank { border-style: dashed; border-color: #d3d7dd; }
-.key.off { border: 1px dashed #d3d7dd; background: repeating-linear-gradient(45deg, #fff 0 3px, #f1f2f4 3px 5px); }
+.key.off { border-color: #e6e8eb; background: #f3f4f6; }
+.key .q { position: absolute; top: 2px; left: 4px; font-family: var(--sans); font-size: calc(var(--u) * 0.17);
+  font-weight: 600; color: #8a9099; }
 .key.mod { background: var(--mod); }
 .key.layer { background: var(--layer); }
 .key.held { background: var(--held); color: #fff; border-color: var(--held); }
@@ -57,7 +59,7 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
 .key.warn { border: 1.5px solid #b42318; color: #b42318; }
 
 .notes { font-size: 7.6pt; line-height: 1.35; display: grid; gap: 0.1in; }
-.notes section { display: grid; gap: 0.02in; }
+.notes section { display: grid; gap: 0.02in; align-content: start; }
 .notes h3 { margin: 0 0 0.02in; font-size: 7.5pt; text-transform: uppercase; letter-spacing: 0.08em; }
 .notes dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; column-gap: 0.1in; row-gap: 0.015in; }
 .notes dt { font-family: var(--mono); font-size: 7pt; font-weight: 700; white-space: nowrap; }
@@ -71,46 +73,64 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
 <div class="page">
   <header>
     <h1>Sofle Choc · Colemak-DH</h1>
-    <p>Corne mode (3×6 + 3 thumbs). Blank = same as base. Number row and outer thumbs are off.</p>
+    <p>Corne mode (3×6 + 3 thumbs). Blank = same as base. Hold a home-row key for the modifier under its letter.</p>
   </header>
 
   <div class="row top">
     <div>
-      <h2>Base <span>Colemak-DH. Index fingers own the inner column; D and H curl down.</span></h2>
+      <h2>Base <span>Colemak-DH. Hold the modifier on the hand opposite the key it goes with.</span></h2>
       <div class="kb" id="base"></div>
+      <div class="legend" style="margin-top:0.08in; max-width:5.8in">
+        <span><i style="background:var(--home)"></i>home row (bumps on T, N)</span>
+        <span><i style="background:var(--mod)"></i>modifier</span>
+        <span><i style="background:var(--layer)"></i>layer key</span>
+        <span><i style="background:var(--held)"></i>held for this layer</span>
+        <span><i style="border-style:dashed"></i>same as base</span>
+        <span><i style="background:#f3f4f6;border-color:#e6e8eb"></i>does nothing</span>
+        <span><b style="color:#8a9099">corner</b> = QWERTY key</span>
+      </div>
     </div>
     <div class="notes">
+      <div class="cols">
+        <section>
+          <h3>Keyboard</h3>
+          <dl>
+            <dt>W + F</dt><dd>Q (press together)</dd>
+            <dt>Cmd-Tab</dt><dd>hold S, tap the Tab thumb</dd>
+            <dt>NAV + Bspc</dt><dd>Delete</dd>
+            <dt>NAV + G</dt><dd>Caps Word</dd>
+            <dt>NAV + SYM</dt><dd>Adjust layer</dd>
+            <dt>On QWERTY</dt><dd>Opt + J K L ; send N E I O</dd>
+          </dl>
+        </section>
+        <section>
+          <h3>Knobs &amp; screens</h3>
+          <dl>
+            <dt>Left knob</dt><dd>volume · click: mute</dd>
+            <dt>Right knob</dt><dd>scroll · click: play · NAV: track</dd>
+            <dt>Left screen</dt><dd>layer, held mods, last special key</dd>
+            <dt>Right screen</dt><dd>letters, or the held layer's sheet</dd>
+            <dt>Adjust + OLED</dt><dd>right screen: sheet ↔ Bongo Cat</dd>
+          </dl>
+        </section>
+      </div>
       <section>
-        <h3>Keyboard</h3>
+        <h3>AeroSpace</h3>
         <dl>
-          <dt>Shift + Bspc</dt><dd>Delete</dd>
-          <dt>NAV + Space</dt><dd>Tab (Cmd-Tab: NAV + Cmd on T + Space)</dd>
-          <dt>NAV + G</dt><dd>Caps Word · with Shift: Caps Lock</dd>
-          <dt>Voice/Opt</dt><dd>tap: VoiceInk on/off · hold: Opt</dd>
-          <dt>Esc/Ctrl</dt><dd>tap: Esc · hold: Ctrl (instant if Opt is held)</dd>
-          <dt>NAV + SYM</dt><dd>Adjust layer</dd>
-          <dt>On QWERTY</dt><dd>Opt + H J K L keys send M N E I</dd>
-        </dl>
-      </section>
-      <section>
-        <h3>AeroSpace <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--muted)">Opt from the opposite thumb</span></h3>
-        <dl>
-          <dt>Opt M N E I</dt><dd>focus ← ↓ ↑ →</dd>
-          <dt>Opt Shift M N E I</dt><dd>move window ← ↓ ↑ →</dd>
-          <dt>Opt 1–9</dt><dd>workspace (Shift: send window there)</dd>
-          <dt>Opt C D S T</dt><dd>Console · IDE · Spotify · Teams</dd>
-          <dt>Opt Tab</dt><dd>previous workspace (NAV + Opt on A + Space)</dd>
-          <dt>Opt / ,</dt><dd>tiles · accordion</dd>
-          <dt>Opt − =</dt><dd>shrink · grow</dd>
-          <dt>Opt Shift ;</dt><dd>service mode (then Opt Shift M N E I: join)</dd>
+          <dt>Opt N E I O</dt><dd>focus ← ↓ ↑ → (Opt = left ring finger)</dd>
+          <dt>Opt Shift N E I O</dt><dd>move window ← ↓ ↑ →</dd>
+          <dt>Opt C D S T</dt><dd>Console · IDE · Spotify · Teams (Opt = right ring)</dd>
+          <dt>Opt 1–9</dt><dd>workspace (NUM + left-ring Opt) · Shift: send window</dd>
+          <dt>Opt Tab · / ,</dt><dd>previous workspace · tiles, accordion</dd>
+          <dt>NUM Opt − / +</dt><dd>shrink / grow window</dd>
+          <dt>Opt Shift ;</dt><dd>service mode (then Opt Shift N E I O: join)</dd>
         </dl>
       </section>
       <section>
         <h3>herdr</h3>
         <dl>
-          <dt>Ctrl Opt E / N</dt><dd>pane up / down</dd>
-          <dt>Ctrl Opt M / I</dt><dd>previous / next tab</dd>
-          <dt>Ctrl Shift Opt M / I</dt><dd>pane left / right</dd>
+          <dt>Ctrl Opt E / I</dt><dd>pane ↓ / ↑ (left pinky + ring)</dd>
+          <dt>Ctrl Opt N / O</dt><dd>tab ← / →</dd>
           <dt>Ctrl-B, then h j k l</dt><dd>same moves via prefix (p / n: tabs)</dd>
         </dl>
       </section>
@@ -119,7 +139,7 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
 
   <div class="row mid">
     <div>
-      <h2>NAV <span>hold left thumb</span></h2>
+      <h2>NAV <span>hold left middle thumb</span></h2>
       <div class="kb m" id="nav"></div>
     </div>
     <div>
@@ -128,38 +148,14 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
     </div>
   </div>
 
-  <div class="row bot">
+  <div class="row mid">
+    <div>
+      <h2>NUM <span>hold left inner thumb</span></h2>
+      <div class="kb m" id="num"></div>
+    </div>
     <div>
       <h2>Adjust <span>hold NAV + SYM</span></h2>
-      <div class="kb s" id="adj"></div>
-    </div>
-    <div class="notes">
-      <div class="cols">
-        <section>
-          <h3>Knobs</h3>
-          <dl>
-            <dt>Left</dt><dd>volume · click: mute</dd>
-            <dt>Right</dt><dd>scroll · click: play/pause</dd>
-            <dt>NAV + right</dt><dd>previous / next track</dd>
-            <dt>Adjust</dt><dd>RGB brightness / speed</dd>
-          </dl>
-        </section>
-        <section>
-          <h3>Screens</h3>
-          <dl>
-            <dt>Left</dt><dd>layer, Caps, held mods, last special key</dd>
-            <dt>Right</dt><dd>this sheet's letters; the layer's sheet while held</dd>
-            <dt>Adjust + OLED</dt><dd>right screen: sheet ↔ Bongo Cat</dd>
-          </dl>
-        </section>
-      </div>
-      <div class="legend">
-        <span><i style="background:var(--home)"></i>home row (bumps on T, N)</span>
-        <span><i style="background:var(--mod)"></i>modifier</span>
-        <span><i style="background:var(--layer)"></i>layer key</span>
-        <span><i style="background:var(--held)"></i>held for this layer</span>
-        <span><i style="border-style:dashed"></i>same as base</span>
-      </div>
+      <div class="kb m" id="adj"></div>
     </div>
   </div>
 </div>
@@ -169,35 +165,48 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
 const off = ['', '', 'off'], _ = '';
 const K = (t, s = '', k = '') => [t, s, k];
 const letters = (s, k = 'big') => s.split(' ').map(c => K(c, '', k));
+// Base letter with its QWERTY key in the corner (left off when they match).
+const Q = (t, q, s = '', k = 'big') => [t, s, k, t === q ? '' : q];
 
 const layers = {
   base: {
     rows: [
-      [off, ...letters('Q W F P B'), ...letters('J L U Y ;'), K('Bspc', 'Shift: Del')],
-      [K('Esc', 'hold Ctrl', 'mod'), K('A','', 'big home'), K('R','', 'big home'), K('S','', 'big home'), K('T','', 'big home bump'), K('G','', 'big'),
-       K('M','', 'big'), K('N','', 'big home bump'), K('E','', 'big home'), K('I','', 'big home'), K('O','', 'big home'), K("'", '', 'big')],
-      [K('Shift', '', 'mod'), ...letters('Z X C D V'), ...letters('K H , . /'), K('Shift', '', 'mod')],
+      [K('Voice'), Q('Q', 'Q'), Q('W', 'W'), Q('F', 'E'), Q('P', 'R'), Q('B', 'T'),
+       Q('J', 'Y'), Q('L', 'U'), Q('U', 'I'), Q('Y', 'O'), Q(';', 'P'), K('Bspc')],
+      [K('Esc'), Q('A', 'A', 'Ctrl', 'big home'), Q('R', 'S', 'Opt', 'big home'), Q('S', 'D', 'Cmd', 'big home'),
+       Q('T', 'F', '', 'big home bump'), Q('G', 'G'), Q('M', 'H'), Q('N', 'J', '', 'big home bump'),
+       Q('E', 'K', 'Cmd', 'big home'), Q('I', 'L', 'Opt', 'big home'), Q('O', ';', 'Ctrl', 'big home'), K("'", '', 'big')],
+      [K('Shift', '', 'mod'), Q('Z', 'Z'), Q('X', 'X'), Q('C', 'C'), Q('D', 'V'), Q('V', 'B'),
+       Q('K', 'N'), Q('H', 'M'), Q(',', ','), Q('.', '.'), Q('/', '/'), K('Shift', '', 'mod')],
     ],
-    thumbs: [K('Cmd', '', 'mod'), K('Enter', 'hold NAV', 'layer'), K('Opt', '', 'mod'),
-             K('SYM', 'hold', 'layer'), K('Space'), K('Voice', 'hold Opt', 'mod')],
+    thumbs: [K('Tab'), K('NAV', 'hold', 'layer'), K('NUM', 'hold', 'layer'),
+             K('SYM', 'hold', 'layer'), K('Space'), K('Enter')],
   },
   nav: {
     rows: [
-      ['F11', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F12'].map(f => K(f)),
-      [_, K('Opt', '', 'mod'), K('Ctrl', '', 'mod'), K('Shift', '', 'mod'), K('Cmd', '', 'mod'), K('Caps', 'Word'),
-       K('←', '', 'big'), K('↓', '', 'big'), K('↑', '', 'big'), K('→', '', 'big'), off, off],
+      ['F11', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10'].map(f => K(f)).concat([K('Del')]),
+      [_, K('Ctrl', '', 'mod'), K('Opt', '', 'mod'), K('Cmd', '', 'mod'), off, K('Caps', 'Word'),
+       off, K('←', '', 'big'), K('↓', '', 'big'), K('↑', '', 'big'), K('→', '', 'big'), K('F12')],
       [_, off, off, K('Prev', 'change'), K('Next', 'change'), K('^B', 'herdr'),
-       off, K('PgDn'), K('PgUp'), off, off, _],
+       off, K('Home'), K('PgDn'), K('PgUp'), K('End'), _],
     ],
-    thumbs: [_, K('NAV', 'held', 'held'), _, K('Adjust', '', 'layer'), K('Tab'), _],
+    thumbs: [_, K('NAV', 'held', 'held'), _, K('Adjust', '', 'layer'), _, _],
   },
   sym: {
     rows: [
-      [...letters('` 1 2 3 4 5'), ...letters('6 7 8 9 0'), _],
+      [K('`', '', 'big'), off, off, off, off, off, off, off, off, off, off, _],
       [_, ...letters('! @ # $ %'), ...letters('^ & * ( ) |')],
       [_, ...letters('= ~ + { }'), ...letters('[ ] _ - \\'), _],
     ],
     thumbs: [_, K('Adjust', '', 'layer'), _, K('SYM', 'held', 'held'), _, _],
+  },
+  num: {
+    rows: [
+      [_, off, off, off, off, off, ...letters('/ 7 8 9 -'), _],
+      [_, K('Ctrl', '', 'mod'), K('Opt', '', 'mod'), K('Cmd', '', 'mod'), off, off, ...letters(': 4 5 6 +'), off],
+      [_, off, off, off, off, off, ...letters(', 1 2 3 ='), _],
+    ],
+    thumbs: [_, _, K('NUM', 'held', 'held'), K('.', '', 'big'), K('0', '', 'big'), _],
   },
   adj: {
     rows: [
@@ -214,8 +223,9 @@ const stagger = [0.32, 0.32, 0.1, 0, 0.1, 0.16];
 
 function keyEl(spec, col) {
   const el = document.createElement('div');
-  const [t, s, k] = spec === '' ? ['', '', 'blank'] : spec;
+  const [t, s, k, q] = spec === '' ? ['', '', 'blank'] : spec;
   el.className = 'key ' + (k || '');
+  if (q) { const c = document.createElement('span'); c.className = 'q'; c.textContent = q; el.append(c); }
   if (t) el.append(t);
   if (s) { const sm = document.createElement('small'); sm.textContent = s; el.append(sm); }
   const fromCenter = col < 6 ? col : 11 - col;

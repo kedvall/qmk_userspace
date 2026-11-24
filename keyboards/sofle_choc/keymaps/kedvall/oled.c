@@ -4,7 +4,7 @@
 // OLED screens (128x32 each, horizontal):
 //   Left  = status panel: big layer name, QWERTY/Colemak, Caps, held modifiers, last special key pressed.
 //   Right = the Colemak-DH letters or Bongo Cat, switched with OLED_NXT on the ADJUST layer and saved to EEPROM.
-//           While NAV/SYM/ADJUST is held, it always shows that layer's cheat sheet.
+//           While NAV/SYM/NUM/ADJUST is held, it always shows that layer's cheat sheet.
 //
 // Only the half plugged into USB (the "master") runs the keymap. QMK's SPLIT_*
 // options in config.h copy layer/mods/caps/WPM to the other half; the screen
@@ -217,6 +217,7 @@ static void render_status(void) {
     switch (get_highest_layer(layer_state & ~((layer_state_t)1 << _OPT_DH))) { // OPT_DH isn't a layer you choose
         case _NAV:    layer_name = "NAV"; break;
         case _SYM:    layer_name = "SYM"; break;
+        case _NUM:    layer_name = "NUM"; break;
         case _ADJUST: layer_name = "ADJUST"; break;
         case _CORNE:  layer_name = "CORNE"; break;
         default:      layer_name = "BASE"; break;
@@ -283,16 +284,23 @@ static const cheat_sheet_t base_sheet = {{
 static const cheat_sheet_t nav_sheet = {{
     {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
     {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
-    {' ', G_OPT, G_CTL, G_SFT, G_CMD, 'W' | INV,  G_LEFT, G_DOWN, G_UP, G_RGHT, ' ',   ' '},
-    {' ', ' ',   ' ',   '<' | INV, '>' | INV, 'B' | INV,  ' ', ' ',    G_PGDN, G_PGUP, ' ',    ' '},
-}, 1, "F11 F1-5", "F6-10 F12", false};
+    {' ', G_CTL, G_OPT, G_CMD, ' ', 'W' | INV,    ' ', G_LEFT, G_DOWN, G_UP, G_RGHT, ' '},
+    {' ', ' ',   ' ',   '<' | INV, '>' | INV, 'B' | INV,  ' ', 'H', G_PGDN, G_PGUP, 'E', ' '},
+}, 1, "F11 F1-5", "F6-10 Del", false};
 
 static const cheat_sheet_t sym_sheet = {{
     {' ',   ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', ' '},
-    {'`',   '1', '2', '3', '4', '5',              '6', '7', '8', '9', '0', G_BSPC},
+    {'`',   ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', G_BSPC},
     {' ',   '!', '@', '#', '$', '%',              '^', '&', '*', '(', ')', '|'},
     {' ',   '=', '~', '+', '{', '}',              '[', ']', '_', '-', '\\', ' '},
 }, 0, "F12 F1-F5", "F6-F11", true};
+
+static const cheat_sheet_t num_sheet = {{
+    {' ', ' ',   ' ',   ' ',   ' ', ' ',          ' ', ' ', ' ', ' ', ' ', ' '},
+    {' ', ' ',   ' ',   ' ',   ' ', ' ',          '/', '7', '8', '9', '-', ' '},
+    {' ', G_CTL, G_OPT, G_CMD, ' ', ' ',          ':', '4', '5', '6', '+', ' '},
+    {' ', ' ',   ' ',   ' ',   ' ', ' ',          ',', '1', '2', '3', '=', ' '},
+}, 0, "", "thumb . 0", false};
 
 // Boxed letters are "special": Boot, QWERTY, Colemak, OLED mode, c = Corne mode on/off. On NAV: W = Caps Word,
 // B = herdr prefix, </> = JetBrains previous/next change.
@@ -313,6 +321,7 @@ static void render_cheat(uint8_t layer) {
     switch (layer) {
         case _NAV:    sheet = &nav_sheet; break;
         case _SYM:    sheet = &sym_sheet; break;
+        case _NUM:    sheet = &num_sheet; break;
         case _ADJUST: sheet = &adjust_sheet; break;
         default:      sheet = &base_sheet; break;
     }

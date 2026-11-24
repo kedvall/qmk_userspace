@@ -3,16 +3,20 @@
 //
 // Starting point: the Sofle Choc build-guide default layout (macOS flavour),
 // plus a Colemak-DH base layer. Red layer = NAV (left thumb), blue layer = SYM
-// (right thumb), hold both = ADJUST.
+// (right thumb), NUM = numpad (left inner thumb), hold NAV + SYM = ADJUST.
+//
+// One place for everything: Ctrl/Opt/Cmd are on the home row (hold the key), Shift is the outer pinky key, and the
+// thumbs only hold layers or type Tab/Enter/Space/Voice. Hold a modifier on the hand opposite the key it goes with.
 #include QMK_KEYBOARD_H
 
 enum layers {
     _QWERTY,
     _COLEMAK,
     _CORNE,  // optional overlay on either base: Corne-size practice (toggle on ADJUST)
-    _OPT_DH, // QWERTY only, while Opt is held: H J K L send M N E I (see post_process_record_user)
+    _OPT_DH, // QWERTY only, while Opt is held: J K L ; send N E I O (see post_process_record_user)
     _NAV,    // red
     _SYM,    // blue
+    _NUM,
     _ADJUST, // NAV + SYM held together
 };
 
@@ -23,9 +27,25 @@ enum custom_keycodes {
 
 #include "oled.c" // screens; uses the layer names above
 
-// Tap for Enter, hold for NAV. Space has its own key so it's never held back waiting to see if it's a layer.
-#define NAV_ENT LT(_NAV, KC_ENT)
+// Layer keys are plain holds: no tap action, so nothing waits to see whether they were tapped.
+#define NAV     MO(_NAV)
 #define SYM     MO(_SYM)
+#define NUM     MO(_NUM)
+
+// Home-row mods: tap for the letter, hold for the modifier. Mirrored on both hands: pinky Ctrl, ring Opt, middle
+// Cmd. Index fingers stay plain letters, since they type too often to risk misfires. QWERTY first, then Colemak-DH.
+#define CTL_A   LCTL_T(KC_A)
+#define OPT_S   LOPT_T(KC_S)
+#define CMD_D   LCMD_T(KC_D)
+#define CMD_K   RCMD_T(KC_K)
+#define OPT_L   ROPT_T(KC_L)
+#define CTL_SCN RCTL_T(KC_SCLN)
+#define OPT_R   LOPT_T(KC_R)
+#define CMD_S   LCMD_T(KC_S)
+#define CMD_E   RCMD_T(KC_E)
+#define OPT_I   ROPT_T(KC_I)
+#define CTL_O   RCTL_T(KC_O)
+
 #define QWERTY  PDF(_QWERTY)   // persistent default layer (saved to EEPROM)
 #define COLEMAK PDF(_COLEMAK)
 
@@ -34,39 +54,41 @@ enum custom_keycodes {
 // VoiceInk's shortcut, in toggle mode: tap to start dictating, tap again to stop. Plain F18 does things in JetBrains
 // IDEs, so it's sent with all four modifiers held, a combination nothing else binds.
 #define VOICE   HYPR(KC_F18)
-#define ESC_CTL MT(MOD_LCTL, KC_ESC)
 // JetBrains Previous/Next Change, bound in the IDE keymap. Plain F7 is also Step Into while debugging.
 #define CHG_PRV HYPR(KC_F6)
 #define CHG_NXT HYPR(KC_F7)
-// Hold for Opt so AeroSpace's Opt+left-hand bindings stay one per hand. A mod-tap can only tap a plain key, so the
-// F18 here is a placeholder: process_record_user sends VOICE instead.
-#define VOI_OPT MT(MOD_RALT, KC_F18)
 
-// Shift+Backspace = forward Delete, like Fn+Backspace on a Mac keyboard. Keeps NAV+Backspace free for Tab.
-const key_override_t shift_bspc_del = ko_make_basic(MOD_MASK_SHIFT, KC_BSPC, KC_DEL);
-const key_override_t *key_overrides[] = { &shift_bspc_del };
+// Q is a reach for the left pinky, so W + the key right of it (QWERTY E, Colemak F) pressed together also types it.
+// COMBO_ONLY_FROM_LAYER in config.h makes combos go by position, so this is the same two keys on both layouts.
+const uint16_t PROGMEM q_combo[] = {KC_W, KC_E, COMBO_END};
+combo_t key_combos[] = { COMBO(q_combo, KC_Q) };
+
+// Only on the letter layers: on NAV the same two keys are F2 + F3.
+bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
+    return get_highest_layer(layer_state) < _NAV;
+}
 
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /*
- * QWERTY
+ * QWERTY. Ctl/Opt/Cmd under a letter = hold that letter for the modifier.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |  `   |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  |  `   |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | ESC  |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  | Bspc |
+ * |Voice |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Tab  |   A  |   S  |   D  |   F  |   G  |-------.    ,-------|   H  |   J  |   K  |   L  |   ;  |  '   |
+ * | Esc  | A Ctl| S Opt| D Cmd|   F  |   G  |-------.    ,-------|   H  |   J  | K Cmd| L Opt| ; Ctl|  '   |
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
- * |LShift|   Z  |   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  |   /  |RShift|
+ * |Shift |   Z  |   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  |   /  |Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            | Ctrl | Opt  | Cmd  |NAV/Ent| /Enter /       \ SYM  \  |Space | Cmd  | Opt  | Ctrl |
+ *            |      |      | Tab  | NAV  | / NUM  /       \ SYM  \  |Space |Enter |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_QWERTY] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
-    KC_ESC,  KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                        KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSPC,
-    KC_TAB,  KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                        KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
+    VOICE,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                        KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSPC,
+    KC_ESC,  CTL_A,   OPT_S,   CMD_D,   KC_F,    KC_G,                        KC_H,    KC_J,    CMD_K,   OPT_L,   CTL_SCN, KC_QUOT,
     KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_MUTE,   KC_MPLY, KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
-                      KC_LCTL, KC_LOPT, KC_LCMD, NAV_ENT, KC_ENT,    SYM,     KC_SPC,  KC_RCMD, KC_ROPT, KC_RCTL
+                      XXXXXXX, XXXXXXX, KC_TAB,  NAV,     NUM,       SYM,     KC_SPC,  KC_ENT,  XXXXXXX, XXXXXXX
 ),
 /*
  * COLEMAK (the DH variant: D and H move off the inner column to the bottom row, so the index fingers curl down
@@ -74,102 +96,113 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |  `   |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  |  `   |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | ESC  |   Q  |   W  |   F  |   P  |   B  |                    |   J  |   L  |   U  |   Y  |   ;  | Bspc |
+ * |Voice |   Q  |   W  |   F  |   P  |   B  |                    |   J  |   L  |   U  |   Y  |   ;  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Tab  |   A  |   R  |   S  |   T  |   G  |-------.    ,-------|   M  |   N  |   E  |   I  |   O  |  '   |
+ * | Esc  | A Ctl| R Opt| S Cmd|   T  |   G  |-------.    ,-------|   M  |   N  | E Cmd| I Opt| O Ctl|  '   |
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
- * |LShift|   Z  |   X  |   C  |   D  |   V  |-------|    |-------|   K  |   H  |   ,  |   .  |   /  |RShift|
+ * |Shift |   Z  |   X  |   C  |   D  |   V  |-------|    |-------|   K  |   H  |   ,  |   .  |   /  |Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            | Ctrl | Opt  | Cmd  |NAV/Ent| /Enter /       \ SYM  \  |Space | Cmd  | Opt  | Ctrl |
+ *            |      |      | Tab  | NAV  | / NUM  /       \ SYM  \  |Space |Enter |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_COLEMAK] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
-    KC_ESC,  KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_SCLN, KC_BSPC,
-    KC_TAB,  KC_A,    KC_R,    KC_S,    KC_T,    KC_G,                        KC_M,    KC_N,    KC_E,    KC_I,    KC_O,    KC_QUOT,
+    VOICE,   KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_SCLN, KC_BSPC,
+    KC_ESC,  CTL_A,   OPT_R,   CMD_S,   KC_T,    KC_G,                        KC_M,    KC_N,    CMD_E,   OPT_I,   CTL_O,   KC_QUOT,
     KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_D,    KC_V,    KC_MUTE,   KC_MPLY, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
-                      KC_LCTL, KC_LOPT, KC_LCMD, NAV_ENT, KC_ENT,    SYM,     KC_SPC,  KC_RCMD, KC_ROPT, KC_RCTL
+                      XXXXXXX, XXXXXXX, KC_TAB,  NAV,     NUM,       SYM,     KC_SPC,  KC_ENT,  XXXXXXX, XXXXXXX
 ),
 /*
  * CORNE mode - laid over QWERTY/Colemak to practise on a Corne-size board (3 rows x 6 columns + 3 thumbs per side).
- * Letters come from the base layer underneath; the number row and two outer thumb keys per side are off.
- * Numbers/backtick are on SYM. Knobs still work. Esc/Ct: tap Esc, hold Ctrl. Voi/Op: tap VoiceInk, hold Opt.
- * Tab is NAV + Space; the top-left key is off so the pinky stops reaching for it.
- * ,-----------------------------------------.                    ,-----------------------------------------.
- * |  --  |  --  |  --  |  --  |  --  |  --  |                    |  --  |  --  |  --  |  --  |  --  |  --  |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |  --  |      |      |      |      |      |                    |      |      |      |      |      | Bspc |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |Esc/Ct|      |      |      |      |      |-------.    ,-------|      |      |      |      |      |  '   |
- * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |Shift |      |      |      |      |      |-------|    |-------|      |      |      |      |      |Shift |
- * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |  --  |  --  | Cmd  |NAV/Ent| / Opt  /       \ SYM  \  |Space |Voi/Op|  --  |  --  |
- *            `----------------------------------'           '------''---------------------------'
+ * The base layers already only use the Corne keys plus the number row, so this just switches the number row off.
+ * Numbers are on NUM, backtick on SYM. Knobs still work.
  */
 [_CORNE] = LAYOUT(
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-    XXXXXXX, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, KC_BSPC,
-    ESC_CTL, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
     _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______,
-                      XXXXXXX, XXXXXXX, KC_LCMD, _______, KC_LOPT,   _______, _______, VOI_OPT, XXXXXXX, XXXXXXX
+                      _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
- * OPT_DH - on the QWERTY base, holding Opt (without Cmd) turns the H J K L keys into M N E I. AeroSpace and herdr
- * move with Opt + M N E I, which sit on those keys in Colemak-DH, so the moves stay in one place on both layouts.
+ * OPT_DH - on the QWERTY base, holding Opt (without Cmd) turns the J K L ; keys into N E I O. AeroSpace and herdr
+ * move with Opt + N E I O, which sit on those keys in Colemak-DH, so the moves stay in one place on both layouts.
  * Every other letter is left alone: workspaces are picked by letter name, not position. Remove once QWERTY is gone.
  */
 [_OPT_DH] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, _______, _______, _______, _______, _______,                     KC_M,    KC_N,    KC_E,    KC_I,    _______, _______,
+    _______, _______, _______, _______, _______, _______,                     _______, KC_N,    KC_E,    KC_I,    KC_O,    _______,
     _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
- * NAV (red) - hold left thumb. F-keys sit over SYM's numbers (F5 = NAV + the key that's 5 on SYM).
- * CapsWd: capitals until the next space/punctuation; - types _ meanwhile. Shift+CapsWd = Caps Lock.
- * Tab is on the Space thumb, so Cmd+Tab = NAV + the Cmd here + Space (Opt+Tab for AeroSpace likewise).
- * SYM's thumb is left through so NAV + SYM still reaches ADJUST.
+ * NAV (red) - hold left middle thumb; the right hand moves, arrows on its four home keys (Miryoku's placement: no
+ * reach to the inner column). The left home row is plain Ctl/Opt/Cmd here, in the
+ * same places as on the letters, so Opt+arrow (word), Cmd+arrow (line) and Shift+arrow (select) are quick.
+ * CapsWd: capitals until the next space/punctuation; - types _ meanwhile.
+ * Del is NAV + Backspace. SYM's thumb is left through so NAV + SYM still reaches ADJUST.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | F11  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | F12  |
+ * | F11  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | Del  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Opt  | Ctrl |Shift | Cmd  |CapsWd|-------.    ,-------| Left | Down |  Up  | Right|      |      |
+ * |      | Ctrl | Opt  | Cmd  |      |CapsWd|-------.    ,-------|      | Left | Down |  Up  | Right| F12  |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |Shift |      |      |ChgPrv|ChgNxt| ^B   |-------|    |-------|      | PgDn | PgUp |      |      | Shift|
+ * |Shift |      |      |ChgPrv|ChgNxt| ^B   |-------|    |-------|      | Home | PgDn | PgUp | End  | Shift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      |      |      | /       /       \      \  | Tab  |      |      |      |
+ *            |      |      |      | held | /       /       \      \  |      |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_NAV] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    KC_F11,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F12,
-    _______, KC_LOPT, KC_LCTL, KC_LSFT, KC_LCMD, CW_TOGG,                     KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, XXXXXXX, XXXXXXX,
-    _______, XXXXXXX, XXXXXXX, CHG_PRV, CHG_NXT, HERDR,   _______,   _______, XXXXXXX, KC_PGDN, KC_PGUP, XXXXXXX, XXXXXXX, _______,
-                      _______, _______, _______, _______, _______,   _______, KC_TAB,  _______, _______, _______
+    KC_F11,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_DEL,
+    _______, KC_LCTL, KC_LOPT, KC_LCMD, XXXXXXX, CW_TOGG,                     XXXXXXX, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, KC_F12,
+    _______, XXXXXXX, XXXXXXX, CHG_PRV, CHG_NXT, HERDR,   _______,   _______, XXXXXXX, KC_HOME, KC_PGDN, KC_PGUP, KC_END,  _______,
+                      _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
- * SYM (blue) - hold right thumb
+ * SYM (blue) - hold right inner thumb. Numbers are on NUM; the shifted ones here keep their number-row order.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * | F12  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | F11  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |  `   |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  | Bspc |
+ * |  `   |      |      |      |      |      |                    |      |      |      |      |      | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Tab  |   !  |   @  |   #  |   $  |   %  |-------.    ,-------|   ^  |   &  |   *  |   (  |   )  |   |  |
+ * |      |   !  |   @  |   #  |   $  |   %  |-------.    ,-------|   ^  |   &  |   *  |   (  |   )  |   |  |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
  * | Shift|  =   |  ~   |  +   |   {  |   }  |-------|    |-------|   [  |   ]  |   _  |   -  |   \  | Shift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      |      |      | /       /       \      \  |      |      |      |      |
+ *            |      |      |      |      | /       /       \ held \  |      |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_SYM] = LAYOUT(
     KC_F12,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,
-    KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    _______,
+    KC_GRV,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
     _______, KC_EXLM, KC_AT,   KC_HASH, KC_DLR,  KC_PERC,                     KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_PIPE,
     _______, KC_EQL,  KC_TILD, KC_PLUS, KC_LCBR, KC_RCBR, _______,   _______, KC_LBRC, KC_RBRC, KC_UNDS, KC_MINS, KC_BSLS, _______,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
+),
+/*
+ * NUM - hold left inner thumb; a numpad for the right hand, with . and 0 under the right thumb (IP addresses
+ * stay on one hand). The left home row is plain Ctl/Opt/Cmd, as on NAV.
+ * ,-----------------------------------------.                    ,-----------------------------------------.
+ * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
+ * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
+ * |      |      |      |      |      |      |                    |   /  |   7  |   8  |   9  |   -  | Bspc |
+ * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
+ * |      | Ctrl | Opt  | Cmd  |      |      |-------.    ,-------|   :  |   4  |   5  |   6  |   +  |      |
+ * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
+ * |Shift |      |      |      |      |      |-------|    |-------|   ,  |   1  |   2  |   3  |   =  | Shift|
+ * `-----------------------------------------/       /     \      \-----------------------------------------'
+ *            |      |      |      |      | / held /       \  .   \  |  0   |      |      |      |
+ *            `----------------------------------'           '------''---------------------------'
+ */
+[_NUM] = LAYOUT(
+    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     KC_SLSH, KC_7,    KC_8,    KC_9,    KC_MINS, _______,
+    _______, KC_LCTL, KC_LOPT, KC_LCMD, XXXXXXX, XXXXXXX,                     KC_COLN, KC_4,    KC_5,    KC_6,    KC_PLUS, XXXXXXX,
+    _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,   _______, KC_COMM, KC_1,    KC_2,    KC_3,    KC_EQL,  _______,
+                      _______, _______, _______, _______, _______,   KC_DOT,  KC_0,    _______, _______, _______
 ),
 /*
  * ADJUST - hold NAV + SYM
@@ -196,7 +229,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 // Which special key (if any) a press types, for the left screen. Tap-hold keys only count when tapped.
 static uint8_t special_key(uint16_t keycode, keyrecord_t *record) {
-    if (keycode == VOI_OPT) return record->tap.count ? SK_VOICE : SK_NONE;
+    if (keycode == VOICE) return SK_VOICE;
     if (IS_QK_MOD_TAP(keycode)) {
         if (!record->tap.count) return SK_NONE;
         keycode = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
@@ -208,7 +241,7 @@ static uint8_t special_key(uint16_t keycode, keyrecord_t *record) {
         case KC_ESC:  return SK_ESC;
         case KC_TAB:  return SK_TAB;
         case KC_ENT:  return SK_ENT;
-        case KC_BSPC: return get_mods() & MOD_MASK_SHIFT ? SK_DEL : SK_BSPC; // Shift turns it into Del (key override)
+        case KC_BSPC: return SK_BSPC;
         case KC_DEL:  return SK_DEL;
         default:      return SK_NONE;
     }
@@ -220,14 +253,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         if (key != SK_NONE) oled_special_pressed(key);
     }
     switch (keycode) {
-        case CW_TOGG: // Shift = the alternate function, like Shift+Backspace = Del
-            if (!(get_mods() & MOD_MASK_SHIFT)) return true;
-            if (record->event.pressed) tap_code(KC_CAPS);
-            return false;
-        case VOI_OPT:
-            if (!record->tap.count) return true; // held: plain Opt
-            if (record->event.pressed) tap_code16(VOICE);
-            return false;
         case OLED_NXT:
             if (record->event.pressed) oled_next_mode();
             return false; // handled, nothing to send to the computer
@@ -242,8 +267,8 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
-// Switches OPT_DH on and off. Runs after every key, so when a quick Voice/Opt chord resolves to Opt, the letter QMK
-// was holding back behind it already sees the layer.
+// Switches OPT_DH on and off. Runs after every key, so when a quick home-row Opt chord resolves to Opt, the letter
+// QMK was holding back behind it already sees the layer.
 void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
     uint8_t mods = get_mods();
     bool    on   = get_highest_layer(default_layer_state) == _QWERTY && (mods & MOD_MASK_ALT) && !(mods & MOD_MASK_GUI);
@@ -259,11 +284,15 @@ void housekeeping_task_user(void) {
     oled_housekeeping_user();
 }
 
-// With Opt already held, Esc/Ctrl is always Ctrl as soon as another key goes down (Ctrl+Opt chords for herdr).
-// Esc never makes sense in that chord, and normally Ctrl only wins once that other key is released.
-bool get_hold_on_other_key_press(uint16_t keycode, keyrecord_t *record) {
-    return keycode == ESC_CTL && (get_mods() & MOD_MASK_ALT);
-}
+// Which hand each key is on, for Chordal Hold (config.h): a home-row key pressed together with a key on the same
+// hand stays a letter. Thumbs and knob clicks ('*') count for either hand, so Cmd + the Tab thumb works one-handed.
+const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
+    'L', 'L', 'L', 'L', 'L', 'L',                'R', 'R', 'R', 'R', 'R', 'R',
+    'L', 'L', 'L', 'L', 'L', 'L',                'R', 'R', 'R', 'R', 'R', 'R',
+    'L', 'L', 'L', 'L', 'L', 'L',                'R', 'R', 'R', 'R', 'R', 'R',
+    'L', 'L', 'L', 'L', 'L', 'L', '*',      '*', 'R', 'R', 'R', 'R', 'R', 'R',
+              '*', '*', '*', '*', '*',      '*', '*', '*', '*', '*'
+);
 
 // Holding both NAV and SYM turns on ADJUST.
 layer_state_t layer_state_set_user(layer_state_t state) {
@@ -280,6 +309,7 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [_OPT_DH]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_NAV]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(KC_MPRV, KC_MNXT) },
     [_SYM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
+    [_NUM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_ADJUST]  = { ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(RM_SPDD, RM_SPDU) },
 };
 #endif

@@ -28,19 +28,23 @@
 #define SPLIT_TRANSPORT_MIRROR             // If LED_MATRIX_KEYPRESSES or LED_MATRIX_KEYRELEASES is enabled, you also will want to enable SPLIT_TRANSPORT_MIRROR
 #define RGB_MATRIX_MAXIMUM_BRIGHTNESS 100  // limits maximum brightness of LEDs (max 255). Higher may cause the controller to crash.
 
-// ---- Thumb keys: tap for Enter/Space, hold for NAV/SYM ----
-// Held longer than this = layer; shorter = Enter/Space.
-#define TAPPING_TERM 175
-// Also counts as held if another key is pressed AND released while the thumb
-// key is still down (e.g. hold SYM, tap 1, release SYM -> "!"), even if quicker
-// than TAPPING_TERM. Normal typing rolls (Space released first) stay as Space.
+// ---- Home-row mods (tap for the letter, hold for Ctrl/Opt/Cmd) ----
+// A key held on its own longer than this is the modifier.
+#define TAPPING_TERM 200
+// Also the modifier if another key is pressed AND released while it's down (hold Cmd, tap C, let go), however
+// quick. Rolls, where the home-row key comes up first, stay letters.
 #define PERMISSIVE_HOLD
-// Flow Tap: if Space/Enter is pressed within 150 ms of the previous letter
-// (i.e. mid-sentence), it's a tap right away - no wait for release and no
-// chance of turning into NAV/SYM. Pause first to use it as a layer key.
+// ...but only with a key on the other hand: same-hand rolls like "as" or "df" always stay letters. Same-hand
+// shortcuts still work by holding the modifier past TAPPING_TERM first. Hands are set in keymap.c.
+#define CHORDAL_HOLD
+// Mid-typing (within 150 ms of the previous letter or Space) a home-row key is a letter straight away: no lag and
+// no accidental modifiers. Pause briefly before a shortcut.
 #define FLOW_TAP_TERM 150
-// Lets get_hold_on_other_key_press (keymap.c) make Esc/Ctrl a Ctrl at once when it's part of an Opt chord.
-#define HOLD_ON_OTHER_KEY_PRESS_PER_KEY
+
+// ---- Q combo (keymap.c) ----
+#define COMBO_TERM 30            // both keys down within 30 ms; normal rolls are slower than that
+#define COMBO_ONLY_FROM_LAYER 0  // combos go by key position (QWERTY's keys), so they're the same on Colemak
+#define COMBO_SHOULD_TRIGGER
 
 // ---- OLEDs (see oled.c) ----
 // Screens stay on for 30 min after the last keypress. They also switch off
