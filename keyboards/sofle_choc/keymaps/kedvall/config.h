@@ -51,9 +51,9 @@
 #define SPLIT_LAYER_STATE_ENABLE // current layer + QWERTY/Colemak
 #define SPLIT_MODS_ENABLE        // held Cmd/Opt/Ctrl/Shift
 #define SPLIT_LED_STATE_ENABLE   // Caps Lock
-#define SPLIT_WPM_ENABLE         // typing speed (Luna, Bongo Cat, WPM graph)
+#define SPLIT_WPM_ENABLE         // typing speed, which sets Bongo Cat's pace
 #define SPLIT_OLED_ENABLE        // both screens wake/sleep together
-#define SPLIT_TRANSACTION_IDS_USER USER_SYNC_OLED // our own data: screen mode + Luna jumps
+#define SPLIT_TRANSACTION_IDS_USER USER_SYNC_OLED // our own data: screen mode + special-key flash
 
 // ---- HW-467AB controller workaround ----
 // The clone controller's GP26-GP29 pads are faulty, so those four lines are hand-wired to other GPIOs on both halves.

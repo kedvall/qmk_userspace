@@ -3,13 +3,12 @@
 //
 // OLED screens (128x32 each, horizontal):
 //   Left  = status panel: big layer name, QWERTY/Colemak, Caps, held modifiers, last special key pressed.
-//   Right = one of four modes, cycled with OLED_NXT on the ADJUST layer and
-//           saved to EEPROM: Luna -> Bongo Cat -> WPM graph -> cheat sheet.
+//   Right = the Colemak-DH letters or Bongo Cat, switched with OLED_NXT on the ADJUST layer and saved to EEPROM.
 //           While NAV/SYM/ADJUST is held, it always shows that layer's cheat sheet.
 //
 // Only the half plugged into USB (the "master") runs the keymap. QMK's SPLIT_*
 // options in config.h copy layer/mods/caps/WPM to the other half; the screen
-// mode and Luna's jumps are sent over with a small custom transaction below.
+// mode and the special-key flash are sent over with a small custom transaction below.
 //
 // Drawing goes into our own 512-byte framebuffer, which is then copied into
 // QMK's OLED buffer. QMK only re-sends bytes that changed, so redrawing
@@ -18,14 +17,13 @@
 #include <string.h>
 #include "transactions.h"
 #include "oled_font.h"
-#include "luna_frames.h"
 #include "bongo_frames.h"
 
 // ---------------------------------------------------------------------------
 // Modes, saved settings, and data shared between halves
 // ---------------------------------------------------------------------------
 
-enum oled_mode { MODE_LUNA, MODE_BONGO, MODE_WPM, MODE_CHEAT, MODE_COUNT };
+enum oled_mode { MODE_CHEAT, MODE_BONGO, MODE_COUNT };
 
 // Keys flashed on the left screen when pressed (see special_key in keymap.c)
 enum special_key { SK_NONE, SK_ESC, SK_TAB, SK_ENT, SK_BSPC, SK_DEL, SK_VOICE };
@@ -45,7 +43,6 @@ static user_config_t user_config;
 // already synced by QMK; this is just the extra state that's ours.
 typedef struct {
     uint8_t mode;
-    uint8_t jump_count; // bumped on every Space press
     uint8_t special_key;
     uint8_t special_count; // bumped on every special key press, so repeats of the same key re-flash
     bool    screen_on;  // whether the master's screen is on
@@ -53,7 +50,6 @@ typedef struct {
 } oled_sync_t;
 
 static oled_sync_t sync_state;
-static uint32_t    jump_timer;
 static uint32_t    special_timer;
 
 static void sync_slave_handler(uint8_t in_len, const void *in_data, uint8_t out_len, void *out_data) {
@@ -74,7 +70,7 @@ void oled_post_init_user(void) {
     if (is_keyboard_master()) oled_init(OLED_ROTATION_0);
 
     user_config.raw = eeconfig_read_user();
-    if (user_config.oled_mode >= MODE_COUNT) user_config.oled_mode = MODE_LUNA;
+    if (user_config.oled_mode >= MODE_COUNT) user_config.oled_mode = MODE_CHEAT;
     sync_state.mode = user_config.oled_mode;
     transaction_register_rpc(USER_SYNC_OLED, sync_slave_handler);
 }
@@ -85,19 +81,10 @@ void oled_next_mode(void) {
     eeconfig_update_user(user_config.raw);
 }
 
-void oled_space_pressed(void) {
-    sync_state.jump_count++;
-}
-
 void oled_special_pressed(uint8_t key) {
     sync_state.special_key = key;
     sync_state.special_count++;
 }
-
-// WPM history for the graph: one sample per second, kept on both halves.
-#define WPM_SAMPLES 84
-static uint8_t wpm_history[WPM_SAMPLES];
-static uint8_t wpm_head; // index of the oldest sample
 
 void oled_housekeeping_user(void) {
     // Master: send our state to the other half when it changes (and once a second anyway).
@@ -126,22 +113,11 @@ void oled_housekeeping_user(void) {
         master_was_on = sync_state.screen_on;
     }
 
-    // Both halves: start a jump / special-key flash when its counter changes.
-    static uint8_t jumps_seen, specials_seen;
-    if (sync_state.jump_count != jumps_seen) {
-        jumps_seen = sync_state.jump_count;
-        jump_timer = timer_read32();
-    }
+    // Both halves: start a special-key flash when its counter changes.
+    static uint8_t specials_seen;
     if (sync_state.special_count != specials_seen) {
         specials_seen = sync_state.special_count;
         special_timer = timer_read32();
-    }
-
-    static uint32_t sample_timer;
-    if (timer_elapsed32(sample_timer) >= 1000) {
-        sample_timer          = timer_read32();
-        wpm_history[wpm_head] = get_current_wpm();
-        wpm_head              = (wpm_head + 1) % WPM_SAMPLES;
     }
 }
 
@@ -176,10 +152,6 @@ static uint8_t fb[SCREEN_W * PAGES];
 
 static void put_col(int x, int page, uint8_t bits) {
     if (x >= 0 && x < SCREEN_W && page >= 0 && page < PAGES) fb[page * SCREEN_W + x] = bits;
-}
-
-static void or_pixel(int x, int y) {
-    if (x >= 0 && x < SCREEN_W && y >= 0 && y < PAGES * 8) fb[(y / 8) * SCREEN_W + x] |= 1 << (y % 8);
 }
 
 static uint8_t glyph_col(uint8_t c, uint8_t i) {
@@ -231,13 +203,6 @@ static void blit_P(int x, int page, int w, int pages, const uint8_t *data) {
     }
 }
 
-static void u8_to_str(uint8_t n, char out[4]) {
-    out[0] = n >= 100 ? '0' + n / 100 : ' ';
-    out[1] = n >= 10 ? '0' + (n / 10) % 10 : ' ';
-    out[2] = '0' + n % 10;
-    out[3] = '\0';
-}
-
 // ---------------------------------------------------------------------------
 // Left screen: status panel
 //
@@ -249,7 +214,7 @@ static void u8_to_str(uint8_t n, char out[4]) {
 
 static void render_status(void) {
     const char *layer_name;
-    switch (get_highest_layer(layer_state)) {
+    switch (get_highest_layer(layer_state & ~((layer_state_t)1 << _OPT_DH))) { // OPT_DH isn't a layer you choose
         case _NAV:    layer_name = "NAV"; break;
         case _SYM:    layer_name = "SYM"; break;
         case _ADJUST: layer_name = "ADJUST"; break;
@@ -307,10 +272,18 @@ typedef struct {
     bool        sofle_only; // text row is on the number row, which Corne mode switches off
 } cheat_sheet_t;
 
+// Base letters while learning Colemak-DH. Outer columns are left off: they're the same keys as on QWERTY.
+static const cheat_sheet_t base_sheet = {{
+    {' ', ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', ' '},
+    {' ', 'Q', 'W', 'F', 'P', 'B',              'J', 'L', 'U', 'Y', ';', ' '},
+    {' ', 'A', 'R', 'S', 'T', 'G',              'M', 'N', 'E', 'I', 'O', ' '},
+    {' ', 'Z', 'X', 'C', 'D', 'V',              'K', 'H', ',', '.', '/', ' '},
+}, 0, NULL, NULL, false};
+
 static const cheat_sheet_t nav_sheet = {{
     {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
     {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
-    {' ', G_OPT, G_CTL, G_SFT, G_CMD, 'W' | INV,  ' ', G_LEFT, G_DOWN, G_UP,   G_RGHT, G_DEL},
+    {' ', G_OPT, G_CTL, G_SFT, G_CMD, 'W' | INV,  G_LEFT, G_DOWN, G_UP, G_RGHT, ' ',   ' '},
     {' ', ' ',   ' ',   '<' | INV, '>' | INV, 'B' | INV,  ' ', ' ',    G_PGDN, G_PGUP, ' ',    ' '},
 }, 1, "F11 F1-5", "F6-10 F12", false};
 
@@ -318,7 +291,7 @@ static const cheat_sheet_t sym_sheet = {{
     {' ',   ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', ' '},
     {'`',   '1', '2', '3', '4', '5',              '6', '7', '8', '9', '0', G_BSPC},
     {' ',   '!', '@', '#', '$', '%',              '^', '&', '*', '(', ')', '|'},
-    {' ',   '=', '-', '+', '{', '}',              '[', ']', '_', '-', '\\', ' '},
+    {' ',   '=', '~', '+', '{', '}',              '[', ']', '_', '-', '\\', ' '},
 }, 0, "F12 F1-F5", "F6-F11", true};
 
 // Boxed letters are "special": Boot, QWERTY, Colemak, OLED mode, c = Corne mode on/off. On NAV: W = Caps Word,
@@ -336,7 +309,13 @@ static int cheat_cell_x(uint8_t col) {
 }
 
 static void render_cheat(uint8_t layer) {
-    const cheat_sheet_t *sheet = layer == _SYM ? &sym_sheet : layer == _ADJUST ? &adjust_sheet : &nav_sheet;
+    const cheat_sheet_t *sheet;
+    switch (layer) {
+        case _NAV:    sheet = &nav_sheet; break;
+        case _SYM:    sheet = &sym_sheet; break;
+        case _ADJUST: sheet = &adjust_sheet; break;
+        default:      sheet = &base_sheet; break;
+    }
     for (uint8_t row = 0; row < 4; row++) {
         if (row == sheet->text_row && sheet->text_left) {
             if (!(sheet->sofle_only && layer_state_is(_CORNE))) {
@@ -357,42 +336,6 @@ static void render_cheat(uint8_t layer) {
             draw_char(x, row, c & 0x7F, inverted);
         }
     }
-}
-
-// ---------------------------------------------------------------------------
-// Right screen: Luna (sits < 10 wpm, walks < 40, runs above; sneaks while Ctrl
-// is held; barks with Caps Lock on; jumps on Space).
-// ---------------------------------------------------------------------------
-
-static void render_luna(void) {
-    static uint32_t frame_timer;
-    static uint8_t  frame;
-    if (timer_elapsed32(frame_timer) > 200) {
-        frame_timer = timer_read32();
-        frame ^= 1;
-    }
-
-    uint8_t        wpm = get_current_wpm();
-    const uint8_t *sprite;
-    if (host_keyboard_led_state().caps_lock) {
-        sprite = luna_bark[frame];
-    } else if (get_mods() & MOD_MASK_CTRL) {
-        sprite = luna_sneak[frame];
-    } else if (wpm <= 10) {
-        sprite = luna_sit[frame];
-    } else if (wpm <= 40) {
-        sprite = luna_walk[frame];
-    } else {
-        sprite = luna_run[frame];
-    }
-
-    bool jumping = timer_elapsed32(jump_timer) < 250;
-    blit_P(48, jumping ? 0 : 1, LUNA_W, LUNA_PAGES, sprite);
-
-    char n[4];
-    u8_to_str(wpm, n);
-    draw_str(SCREEN_W - 7 * 6, 0, n, false);
-    draw_str(SCREEN_W - 3 * 6, 0, "wpm", false);
 }
 
 // ---------------------------------------------------------------------------
@@ -425,48 +368,15 @@ static void render_bongo(void) {
 }
 
 // ---------------------------------------------------------------------------
-// Right screen: WPM number + bar graph of the last ~84 seconds.
-// ---------------------------------------------------------------------------
-
-static void render_wpm(void) {
-    uint8_t wpm = get_current_wpm(), peak = 0;
-    for (uint8_t i = 0; i < WPM_SAMPLES; i++) {
-        if (wpm_history[i] > peak) peak = wpm_history[i];
-    }
-
-    char n[4];
-    draw_str(0, 0, "WPM", false);
-    u8_to_str(wpm, n);
-    draw_str2x(0, 1, n);
-    u8_to_str(peak, n);
-    draw_str(0, 3, "max", false);
-    draw_str(18, 3, n, false);
-
-    // Graph on the right, scaled to at least 60 wpm tall.
-    const int gx = SCREEN_W - WPM_SAMPLES, gh = PAGES * 8;
-    uint8_t   scale = peak > 60 ? peak : 60;
-    for (uint8_t i = 0; i < WPM_SAMPLES; i++) {
-        uint8_t v = wpm_history[(wpm_head + i) % WPM_SAMPLES]; // oldest -> newest
-        int     h = (int)v * gh / scale;
-        for (int y = 0; y < h; y++) or_pixel(gx + i, gh - 1 - y);
-    }
-    or_pixel(gx - 2, 0); // little axis ticks top/bottom
-    or_pixel(gx - 2, gh - 1);
-}
-
-// ---------------------------------------------------------------------------
 
 static void render_right(void) {
     uint8_t layer = get_highest_layer(layer_state);
     if (layer >= _NAV) {
         render_cheat(layer); // holding a layer always shows its cheat sheet
-        return;
-    }
-    switch (sync_state.mode) {
-        case MODE_LUNA:  render_luna(); break;
-        case MODE_BONGO: render_bongo(); break;
-        case MODE_WPM:   render_wpm(); break;
-        case MODE_CHEAT: render_cheat((timer_read32() / 3000) % 2 ? _SYM : _NAV); break; // alternate every 3 s
+    } else if (sync_state.mode == MODE_CHEAT && get_highest_layer(default_layer_state) == _COLEMAK) {
+        render_cheat(_COLEMAK);
+    } else {
+        render_bongo();
     }
 }
 
