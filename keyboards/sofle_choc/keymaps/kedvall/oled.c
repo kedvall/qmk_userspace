@@ -300,7 +300,7 @@ static const cheat_sheet_t num_sheet = {{
     {' ', ' ',   ' ',   ' ',   ' ', ' ',          '/', '7', '8', '9', '-', ' '},
     {' ', G_CTL, G_OPT, G_CMD, ' ', ' ',          ':', '4', '5', '6', '+', ' '},
     {' ', ' ',   ' ',   ' ',   ' ', ' ',          ',', '1', '2', '3', '=', ' '},
-}, 0, "", "thumb . 0", false};
+}, 0, "", "thumb 0 .", false};
 
 // Boxed letters are "special": Boot, QWERTY, Colemak, OLED mode, c = Corne mode on/off. On NAV: W = Caps Word,
 // B = herdr prefix, </> = JetBrains previous/next change.

@@ -3,7 +3,7 @@
 //
 // Starting point: the Sofle Choc build-guide default layout (macOS flavour),
 // plus a Colemak-DH base layer. Red layer = NAV (left thumb), blue layer = SYM
-// (right thumb), NUM = numpad (left inner thumb), hold NAV + SYM = ADJUST.
+// (right thumb), NUM = numpad (left inner thumb), hold NUM + SYM = ADJUST.
 //
 // One place for everything: Ctrl/Opt/Cmd are on the home row (hold the key), Shift is the outer pinky key, and the
 // thumbs only hold layers or type Tab/Enter/Space/Voice. Hold a modifier on the hand opposite the key it goes with.
@@ -17,7 +17,7 @@ enum layers {
     _NAV,    // red
     _SYM,    // blue
     _NUM,
-    _ADJUST, // NAV + SYM held together
+    _ADJUST, // NUM + SYM held together
 };
 
 enum custom_keycodes {
@@ -141,7 +141,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * reach to the inner column). The left home row is plain Ctl/Opt/Cmd here, in the
  * same places as on the letters, so Opt+arrow (word), Cmd+arrow (line) and Shift+arrow (select) are quick.
  * CapsWd: capitals until the next space/punctuation; - types _ meanwhile.
- * Del is NAV + Backspace. SYM's thumb is left through so NAV + SYM still reaches ADJUST.
+ * Del is NAV + Backspace.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
@@ -183,8 +183,9 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
- * NUM - hold left inner thumb; a numpad for the right hand, with . and 0 under the right thumb (IP addresses
- * stay on one hand). The left home row is plain Ctl/Opt/Cmd, as on NAV.
+ * NUM - hold left inner thumb; a numpad for the right hand, with 0 and . on the Space and Enter thumbs (IP addresses
+ * stay on one hand). SYM's thumb is left through so NUM + SYM reaches ADJUST. The left home row is plain
+ * Ctl/Opt/Cmd, as on NAV.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
@@ -194,7 +195,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
  * |Shift |      |      |      |      |      |-------|    |-------|   ,  |   1  |   2  |   3  |   =  | Shift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      |      |      | / held /       \  .   \  |  0   |      |      |      |
+ *            |      |      |      |      | / held /       \      \  |  0   |  .   |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_NUM] = LAYOUT(
@@ -202,10 +203,10 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     KC_SLSH, KC_7,    KC_8,    KC_9,    KC_MINS, _______,
     _______, KC_LCTL, KC_LOPT, KC_LCMD, XXXXXXX, XXXXXXX,                     KC_COLN, KC_4,    KC_5,    KC_6,    KC_PLUS, XXXXXXX,
     _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,   _______, KC_COMM, KC_1,    KC_2,    KC_3,    KC_EQL,  _______,
-                      _______, _______, _______, _______, _______,   KC_DOT,  KC_0,    _______, _______, _______
+                      _______, _______, _______, _______, _______,   _______, KC_0,    KC_DOT,  _______, _______
 ),
 /*
- * ADJUST - hold NAV + SYM
+ * ADJUST - hold both inner thumbs (NUM + SYM)
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
@@ -294,9 +295,9 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
               '*', '*', '*', '*', '*',      '*', '*', '*', '*', '*'
 );
 
-// Holding both NAV and SYM turns on ADJUST.
+// Holding both inner thumbs (NUM and SYM) turns on ADJUST.
 layer_state_t layer_state_set_user(layer_state_t state) {
-    return update_tri_layer_state(state, _NAV, _SYM, _ADJUST);
+    return update_tri_layer_state(state, _NUM, _SYM, _ADJUST);
 }
 
 #if defined(ENCODER_MAP_ENABLE)
