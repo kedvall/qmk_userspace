@@ -13,7 +13,7 @@ enum layers {
     _QWERTY,
     _COLEMAK,
     _CORNE,  // optional overlay on either base: Corne-size practice (toggle on ADJUST)
-    _OPT_DH, // QWERTY only, while Opt is held: J K L ; send N E I O (see post_process_record_user)
+    _OPT_DH, // QWERTY only, while Opt is held: letters send Colemak-DH (see post_process_record_user)
     _NAV,    // red
     _SYM,    // blue
     _NUM,
@@ -125,15 +125,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
- * OPT_DH - on the QWERTY base, holding Opt (without Cmd) turns the J K L ; keys into N E I O. AeroSpace and herdr
- * move with Opt + N E I O, which sit on those keys in Colemak-DH, so the moves stay in one place on both layouts.
- * Every other letter is left alone: workspaces are picked by letter name, not position. Remove once QWERTY is gone.
+ * OPT_DH - on the QWERTY base, holding Opt (without Cmd) turns the letters into Colemak-DH. AeroSpace and herdr
+ * bindings are Opt + a key position (focus on N E I O, workspaces on the left hand), and this keeps every position
+ * sending the same letter on both layouts. Remove once QWERTY is gone.
  */
 [_OPT_DH] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, _______, _______, _______, _______, _______,                     _______, KC_N,    KC_E,    KC_I,    KC_O,    _______,
-    _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_SCLN, _______,
+    _______, _______, OPT_R,   CMD_S,   KC_T,    _______,                     KC_M,    KC_N,    CMD_E,   OPT_I,   CTL_O,   _______,
+    _______, _______, _______, _______, KC_D,    KC_V,    _______,   _______, KC_K,    KC_H,    _______, _______, _______, _______,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
