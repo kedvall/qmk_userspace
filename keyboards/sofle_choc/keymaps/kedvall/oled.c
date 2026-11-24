@@ -67,6 +67,12 @@ void eeconfig_init_user(void) { // runs when EEPROM is reset/initialised
 }
 
 void oled_post_init_user(void) {
+    // QMK sets the screen up once at boot, and the left one misses it after every other reset button press: the
+    // screens redraw constantly, so the reset lands mid-update and the setup only flushes what the screen was
+    // waiting for. A second setup then gets through. (The other half already re-runs its screen's setup whenever
+    // it looks dark; see oled_housekeeping_user.)
+    if (is_keyboard_master()) oled_init(OLED_ROTATION_0);
+
     user_config.raw = eeconfig_read_user();
     if (user_config.oled_mode >= MODE_COUNT) user_config.oled_mode = MODE_LUNA;
     sync_state.mode = user_config.oled_mode;
