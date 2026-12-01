@@ -284,7 +284,7 @@ static const cheat_sheet_t base_sheet = {{
 static const cheat_sheet_t nav_sheet = {{
     {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
     {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
-    {' ', G_CTL, G_OPT, G_CMD, ' ', 'W' | INV,    ' ', G_LEFT, G_DOWN, G_UP, G_RGHT, ' '},
+    {' ', G_CTL, G_OPT, G_CMD, G_SFT, 'W' | INV,  ' ', G_LEFT, G_DOWN, G_UP, G_RGHT, ' '},
     {' ', ' ',   ' ',   '<' | INV, '>' | INV, 'B' | INV,  ' ', 'H', G_PGDN, G_PGUP, 'E', ' '},
 }, 1, "F11 F1-5", "F6-10 Del", false};
 
@@ -298,7 +298,7 @@ static const cheat_sheet_t sym_sheet = {{
 static const cheat_sheet_t num_sheet = {{
     {' ', ' ',   ' ',   ' ',   ' ', ' ',          ' ', ' ', ' ', ' ', ' ', ' '},
     {' ', ' ',   ' ',   ' ',   ' ', ' ',          '/', '7', '8', '9', '-', ' '},
-    {' ', G_CTL, G_OPT, G_CMD, ' ', ' ',          ':', '4', '5', '6', '+', ' '},
+    {' ', G_CTL, G_OPT, G_CMD, G_SFT, ' ',        ':', '4', '5', '6', '+', ' '},
     {' ', ' ',   ' ',   ' ',   ' ', ' ',          ',', '1', '2', '3', '=', ' '},
 }, 0, "", "thumb 0 .", false};
 

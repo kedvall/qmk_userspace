@@ -106,7 +106,7 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
             <dt>W + F</dt><dd>Q (press together)</dd>
             <dt>NAV + Bspc</dt><dd>Delete</dd>
             <dt>NAV + G</dt><dd>Caps Word</dd>
-            <dt>NUM + SYM</dt><dd>Adjust layer</dd>
+            <dt>NUM + NAV</dt><dd>Adjust layer</dd>
             <dt>On QWERTY</dt><dd class="nowrap">Opt + letters type Colemak-DH</dd>
           </dl>
         </section>
@@ -148,11 +148,11 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
 
   <div class="row mid">
     <div>
-      <h2>NAV <span>hold left middle thumb</span></h2>
+      <h2>NAV <span>hold right inner thumb</span></h2>
       <div class="kb m" id="nav"></div>
     </div>
     <div>
-      <h2>SYM <span>hold right inner thumb</span></h2>
+      <h2>SYM <span>hold left middle thumb</span></h2>
       <div class="kb m" id="sym"></div>
     </div>
   </div>
@@ -163,7 +163,7 @@ h2 span { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(
       <div class="kb m" id="num"></div>
     </div>
     <div>
-      <h2>Adjust <span>hold both inner thumbs (NUM + SYM)</span></h2>
+      <h2>Adjust <span>hold both inner thumbs (NUM + NAV)</span></h2>
       <div class="kb m" id="adj"></div>
     </div>
   </div>
@@ -188,18 +188,18 @@ const layers = {
       [K('Shift', '', 'mod'), Q('Z', 'Z'), Q('X', 'X'), Q('C', 'C'), Q('D', 'V'), Q('V', 'B'),
        Q('K', 'N'), Q('H', 'M'), Q(',', ','), Q('.', '.'), Q('/', '/'), K('Shift', '', 'mod')],
     ],
-    thumbs: [K('Tab'), K('NAV', 'hold', 'layer'), K('NUM', 'hold', 'layer'),
-             K('SYM', 'hold', 'layer'), K('Space'), K('Enter')],
+    thumbs: [K('Tab'), K('SYM', 'hold', 'layer'), K('NUM', 'hold', 'layer'),
+             K('NAV', 'hold', 'layer'), K('Space'), K('Enter')],
   },
   nav: {
     rows: [
       ['F11', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10'].map(f => K(f)).concat([K('Del')]),
-      [_, K('Ctrl', '', 'mod'), K('Opt', '', 'mod'), K('Cmd', '', 'mod'), off, K('Caps', 'Word'),
+      [_, K('Ctrl', '', 'mod'), K('Opt', '', 'mod'), K('Cmd', '', 'mod'), K('Shift', '', 'mod'), K('Caps', 'Word'),
        off, K('←', '', 'big'), K('↓', '', 'big'), K('↑', '', 'big'), K('→', '', 'big'), K('F12')],
       [_, off, off, K('Prev', 'change'), K('Next', 'change'), K('^B', 'herdr'),
        off, K('Home'), K('PgDn'), K('PgUp'), K('End'), _],
     ],
-    thumbs: [_, K('NAV', 'held', 'held'), _, _, _, _],
+    thumbs: [_, _, K('Adjust', '', 'layer'), K('NAV', 'held', 'held'), _, _],
   },
   sym: {
     rows: [
@@ -207,12 +207,13 @@ const layers = {
       [_, ...letters('! @ # $ %'), ...letters('^ & * ( ) |')],
       [_, ...letters('= ~ + { }'), ...letters('[ ] _ - \\'), _],
     ],
-    thumbs: [_, _, K('Adjust', '', 'layer'), K('SYM', 'held', 'held'), _, _],
+    thumbs: [_, K('SYM', 'held', 'held'), _, _, _, _],
   },
   num: {
     rows: [
       [_, off, off, off, off, off, ...letters('/ 7 8 9 -'), _],
-      [_, K('Ctrl', '', 'mod'), K('Opt', '', 'mod'), K('Cmd', '', 'mod'), off, off, ...letters(': 4 5 6 +'), off],
+      [_, K('Ctrl', '', 'mod'), K('Opt', '', 'mod'), K('Cmd', '', 'mod'), K('Shift', '', 'mod'), off,
+       ...letters(': 4 5 6 +'), off],
       [_, off, off, off, off, off, ...letters(', 1 2 3 ='), _],
     ],
     thumbs: [_, _, K('NUM', 'held', 'held'), K('Adjust', '', 'layer'), K('0', '', 'big'), K('.', '', 'big')],
@@ -223,7 +224,7 @@ const layers = {
       [K('RGB', 'on/off'), K('Hue+'), K('Sat+'), K('Bri+'), K('Effect', 'next'), off, off, K('Vol−'), K('Mute'), K('Vol+'), off, off],
       [off, K('Hue−'), K('Sat−'), K('Bri−'), K('Effect', 'prev'), off, off, K('Prev'), K('Play'), K('Next'), off, off],
     ],
-    thumbs: [_, _, K('NUM', 'held', 'held'), K('SYM', 'held', 'held'), _, _],
+    thumbs: [_, _, K('NUM', 'held', 'held'), K('NAV', 'held', 'held'), _, _],
   },
 };
 
