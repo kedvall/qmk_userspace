@@ -29,8 +29,8 @@
 #define RGB_MATRIX_MAXIMUM_BRIGHTNESS 100  // limits maximum brightness of LEDs (max 255). Higher may cause the controller to crash.
 
 // ---- Home-row mods (tap for the letter, hold for Ctrl/Opt/Cmd) ----
-// A key held on its own longer than this is the modifier.
-#define TAPPING_TERM 200
+// A key held on its own longer than this is the modifier. Long enough for a slow pinky or a hesitant letter.
+#define TAPPING_TERM 250
 // Also the modifier if another key is pressed AND released while it's down (hold Cmd, tap C, let go), however
 // quick. Rolls, where the home-row key comes up first, stay letters.
 #define PERMISSIVE_HOLD
