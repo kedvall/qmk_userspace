@@ -30,7 +30,7 @@ HERE = Path(__file__).resolve().parent
 USERSPACE = HERE.parents[3]
 UF2 = USERSPACE / 'sofle_choc_kedvall.uf2'
 KEYMAP_DRAWER = ['uvx', '--from', 'keymap-drawer', 'keymap', '-c', str(HERE / 'keymap_drawer.yaml')]
-# Layers that only repeat others: QWERTY's Opt overlay (the Colemak-DH letters) and TAP (COLEMAK without holds)
+# Layers that only repeat others: QWERTY's Opt overlay (the Colemak-DH letters) and TAP (QWERTY without holds)
 HIDDEN = {'OPT_DH', 'TAP'}
 # keyboard.json's USB IDs, and QMK's raw HID interface
 VID, PID = 0x424C, 0x5343

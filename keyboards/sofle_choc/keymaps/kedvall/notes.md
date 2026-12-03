@@ -6,9 +6,10 @@ both halves (each on its own USB cable); `./build.py --no-flash` skips the flash
 ## Not on the diagram
 
 - On QWERTY, Opt + letters type Colemak-DH, so Opt shortcuts (AeroSpace) are the same keys on both layouts.
-- NAV's Caps key: double-tap for Caps Lock.
 - A "2× lock" key keeps that layer on until COLEMAK or QWERTY (on the same layer's top row) is double-tapped.
-- TAP (Colemak with no holds) has no layers, so its exit is Voice's key: double-tap it for the saved layout.
+- TAP (plain QWERTY, for games or guests) has no layers and no way back: press reset on the plugged-in half (or
+  replug) for the saved layout. Resetting the other half does nothing; only the plugged-in half runs the keymap.
+- The far-right top key copies the last terminal command's output (herdr, `~/.config/herdr/copy-last-output.sh`).
 - On MEDIA, Shift + an RGB key runs it backwards.
 
 ## Tabs and panes

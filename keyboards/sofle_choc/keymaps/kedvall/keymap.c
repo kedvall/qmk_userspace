@@ -12,9 +12,9 @@
 #include QMK_KEYBOARD_H
 
 enum layers {
-    _QWERTY,
-    _COLEMAK,
-    _TAP,     // Colemak-DH with no hold actions (Miryoku's Tap); a replug, or Base/Extra elsewhere, leaves it
+    _QWERTY,  // the saved layout is stored as its layer number, so these two stay first: moved, an old saved number
+    _COLEMAK, // would point at another layer
+    _TAP,     // plain QWERTY, no hold actions (Miryoku's Tap); reset or replug to leave it
     _OPT_DH,  // QWERTY only, while Opt is held: letters send Colemak-DH (see post_process_record_user)
     _NAV,
     _MOUSE,
@@ -65,14 +65,13 @@ enum layers {
 // Double-tap keys (see the tap dances below the keymaps): Boot, the layouts, and layer locks, which keep a layer on
 // until Base or Extra is double-tapped. NAV's Caps key is one too: tap for Caps Word, double-tap for Caps Lock.
 enum tap_dances {
-    TD_CAPS, TD_BOOT, TD_BASE, TD_EXTRA, TD_TAP, TD_EXIT, TD_NAV, TD_MOUSE, TD_MEDIA, TD_NUM, TD_SYM, TD_FUN,
+    TD_CAPS, TD_BOOT, TD_BASE, TD_EXTRA, TD_TAP, TD_NAV, TD_MOUSE, TD_MEDIA, TD_NUM, TD_SYM, TD_FUN,
 };
 #define CAPS_TD TD(TD_CAPS)
 #define DT_BOOT TD(TD_BOOT)
 #define DT_BASE TD(TD_BASE)   // COLEMAK, saved
 #define DT_EXTR TD(TD_EXTRA)  // QWERTY, saved
 #define DT_TAP  TD(TD_TAP)
-#define DT_EXIT TD(TD_EXIT)   // back to the saved layout, from TAP
 #define DT_NAV  TD(TD_NAV)
 #define DT_MOUS TD(TD_MOUSE)
 #define DT_MED  TD(TD_MEDIA)
@@ -90,6 +89,8 @@ enum tap_dances {
 // VoiceInk's shortcut, in toggle mode: tap to start dictating, tap again to stop. Plain F18 does things in JetBrains
 // IDEs, so it's sent with all four modifiers held, a combination nothing else binds.
 #define VOICE   HYPR(KC_F18)
+// Copies the previous terminal command's output: herdr runs ~/.config/herdr/copy-last-output.sh on Ctrl+Opt+Y
+#define CPY_OUT LCA(KC_Y)
 // JetBrains Previous/Next Change, bound in the IDE keymap. Plain F7 is also Step Into while debugging.
 #define CHG_PRV HYPR(KC_F6)
 #define CHG_NXT HYPR(KC_F7)
@@ -102,7 +103,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |  `   |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  |  `   |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |Voice |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  | Bspc |
+ * |Voice |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  |CpyOut|
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * | Esc  | A Ctl| S Opt| D Cmd| F Sft|   G  |-------.    ,-------|   H  | J Sft| K Cmd| L Opt| ; Ctl|  '   |
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
@@ -114,7 +115,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_QWERTY] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
-    VOICE,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                        KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSPC,
+    VOICE,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                        KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    CPY_OUT,
     KC_ESC,  CTL_A,   OPT_S,   CMD_D,   SHFT_F,  KC_G,                        KC_H,    SHFT_J,  CMD_K,   OPT_L,   CTL_SCN, KC_QUOT,
     KC_LSFT, Z_BTN,   KC_X,    KC_C,    KC_V,    KC_B,    KC_MUTE,   KC_MPLY, KC_N,    KC_M,    KC_COMM, KC_DOT,  SLS_BTN, KC_RSFT,
                       XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, TAB_MOU,   ENT_SYM, BSP_NUM, DEL_FUN, XXXXXXX, XXXXXXX
@@ -125,7 +126,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |  `   |   1  |   2  |   3  |   4  |   5  |                    |   6  |   7  |   8  |   9  |   0  |  `   |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |Voice |   Q  |   W  |   F  |   P  |   B  |                    |   J  |   L  |   U  |   Y  |   '  | Bspc |
+ * |Voice |   Q  |   W  |   F  |   P  |   B  |                    |   J  |   L  |   U  |   Y  |   '  |CpyOut|
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * | Esc  | A Ctl| R Opt| S Cmd| T Sft|   G  |-------.    ,-------|   M  | N Sft| E Cmd| I Opt| O Ctl|  '   |
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
@@ -137,21 +138,21 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_COLEMAK] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
-    VOICE,   KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, KC_BSPC,
+    VOICE,   KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, CPY_OUT,
     KC_ESC,  CTL_A,   OPT_R,   CMD_S,   SHFT_T,  KC_G,                        KC_M,    SHFT_N,  CMD_E,   OPT_I,   CTL_O,   KC_QUOT,
     KC_LSFT, Z_BTN,   KC_X,    KC_C,    KC_D,    KC_V,    KC_MUTE,   KC_MPLY, KC_K,    KC_H,    KC_COMM, KC_DOT,  SLS_BTN, KC_RSFT,
                       XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, TAB_MOU,   ENT_SYM, BSP_NUM, DEL_FUN, XXXXXXX, XXXXXXX
 ),
 /*
- * TAP - COLEMAK with every key a plain tap: no home-row mods, no layers (for games, or someone else typing). With no
- * layers there's no COLEMAK/QWERTY key to get back with, so Voice's key does it instead: double-tap it for the saved
- * layout. Unplugging the keyboard does too.
+ * TAP - plain QWERTY, every key a plain tap: no home-row mods, no layers. For games, which bind keys by their QWERTY
+ * position (WASD), or for someone else typing. It has no way back by design: it isn't saved, so pressing reset on
+ * the plugged-in half, or replugging, brings back the saved layout.
  */
 [_TAP] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
-    DT_EXIT, KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, KC_BSPC,
-    KC_ESC,  KC_A,    KC_R,    KC_S,    KC_T,    KC_G,                        KC_M,    KC_N,    KC_E,    KC_I,    KC_O,    KC_QUOT,
-    KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_D,    KC_V,    KC_MUTE,   KC_MPLY, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
+    VOICE,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                        KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSPC,
+    KC_ESC,  KC_A,    KC_S,    KC_D,    KC_F,    KC_G,                        KC_H,    KC_J,    KC_K,    KC_L,    KC_SCLN, KC_QUOT,
+    KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_MUTE,   KC_MPLY, KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
                       XXXXXXX, XXXXXXX, KC_ESC,  KC_SPC,  KC_TAB,    KC_ENT,  KC_BSPC, KC_DEL,  XXXXXXX, XXXXXXX
 ),
 /*
@@ -358,17 +359,12 @@ static void base_tap(tap_dance_state_t *state, void *user_data) {
 
 #define BASE_TAP(layer) { .fn = {NULL, base_tap, NULL, NULL}, .user_data = (void *)(uintptr_t)(layer) }
 
-static void exit_tap(tap_dance_state_t *state, void *user_data) {
-    if (state->count == 2) default_layer_set(eeconfig_read_default_layer());
-}
-
 tap_dance_action_t tap_dance_actions[] = {
     [TD_CAPS]  = ACTION_TAP_DANCE_FN_ADVANCED(caps_tap, NULL, NULL),
     [TD_BOOT]  = ACTION_TAP_DANCE_FN(boot_tap),
     [TD_BASE]  = BASE_TAP(_COLEMAK),
     [TD_EXTRA] = BASE_TAP(_QWERTY),
     [TD_TAP]   = BASE_TAP(_TAP),
-    [TD_EXIT]  = ACTION_TAP_DANCE_FN(exit_tap),
     [TD_NAV]   = BASE_TAP(_NAV),
     [TD_MOUSE] = BASE_TAP(_MOUSE),
     [TD_MEDIA] = BASE_TAP(_MEDIA),

@@ -180,7 +180,7 @@ static void draw_str2x(int x, int page, const char *s) {
 //   COLEMAK           CAPS     <- the held layer, or the base layout when none is; CAPS or WORD while on
 //   (2x size)
 //   esc tab spc ent bsp del    <- boxed for a moment when tapped
-//   ⌘cmd  ⌥opt  ⌃ctl  ⇧sft     <- boxed while held
+//   ⌃ctl  ⌥opt  ⌘cmd  ⇧sft     <- boxed while held; in the left home row's order, pinky to index
 //
 // For a moment after any RGB setting changes, the top two lines show the effect and its values instead.
 // ---------------------------------------------------------------------------
@@ -268,9 +268,9 @@ static void render_status(void) {
         uint8_t mask;
         char    label[5];
     } mods[] = {
-        {MOD_MASK_GUI, {G_CMD, 'c', 'm', 'd', 0}},
-        {MOD_MASK_ALT, {G_OPT, 'o', 'p', 't', 0}},
         {MOD_MASK_CTRL, {G_CTL, 'c', 't', 'l', 0}},
+        {MOD_MASK_ALT, {G_OPT, 'o', 'p', 't', 0}},
+        {MOD_MASK_GUI, {G_CMD, 'c', 'm', 'd', 0}},
         {MOD_MASK_SHIFT, {G_SFT, 's', 'f', 't', 0}},
     };
     uint8_t held = get_mods() | get_oneshot_mods();
@@ -380,7 +380,6 @@ static uint8_t cheat_glyph(uint16_t kc) {
         case DT_BASE:   return 'C' | INV;
         case DT_EXTR:   return 'Q' | INV;
         case DT_TAP:    return 'T' | INV;
-        case DT_EXIT:   return 'X' | INV;
         case DT_NAV:
         case DT_MOUS:
         case DT_MED:

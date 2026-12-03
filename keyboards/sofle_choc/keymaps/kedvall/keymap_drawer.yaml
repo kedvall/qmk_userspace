@@ -41,7 +41,6 @@ parse_config:
     FUN_HLD: {t: FUN, h: held, type: held}
     DT_BOOT: {t: Boot, h: 2×}
     DT_TAP: {t: Tap, h: 2×}
-    DT_EXIT: {t: Exit, h: 2×}
     DT_EXTR: {t: QWERTY, h: 2×, type: layout}
     DT_BASE: {t: COLEMAK, h: 2×, type: layout}
     DT_NAV: {t: NAV, h: 2× lock}
@@ -90,6 +89,7 @@ parse_config:
     KC_RCMD: {t: Cmd, type: mod}
     KC_RSFT: {t: Shift, type: mod}
     VOICE: Voice
+    CPY_OUT: {t: Copy, h: output}
     CHG_PRV: Prev
     CHG_NXT: Next
     CAPS_TD: {t: Caps, h: 2× Lock}
