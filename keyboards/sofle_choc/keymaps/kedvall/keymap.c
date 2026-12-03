@@ -19,10 +19,6 @@ enum layers {
     _ADJUST, // NUM + NAV held together
 };
 
-enum custom_keycodes {
-    OLED_NXT = QK_USER, // switch the right screen between cheat sheet and Bongo Cat
-};
-
 #include "oled.c" // screens; uses the layer names above
 
 // Layer keys are plain holds: no tap action, so nothing waits to see whether they were tapped.
@@ -196,7 +192,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Boot |      |QWERTY|COLMAK| OLED |      |                    |      |      |      |      |      |      |
+ * | Boot |      |QWERTY|COLMAK|      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |RGBTog| Hue+ | Sat+ | Bri+ | Mode+|      |-------.    ,-------|      | Vol- | Mute | Vol+ |      |      |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
@@ -207,7 +203,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_ADJUST] = LAYOUT(
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-    QK_BOOT, XXXXXXX, QWERTY,  COLEMAK, OLED_NXT,XXXXXXX,                    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+    QK_BOOT, XXXXXXX, QWERTY,  COLEMAK, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
     RM_TOGG, RM_HUEU, RM_SATU, RM_VALU, RM_NEXT, XXXXXXX,                     XXXXXXX, KC_VOLD, KC_MUTE, KC_VOLU, XXXXXXX, XXXXXXX,
     XXXXXXX, RM_HUED, RM_SATD, RM_VALD, RM_PREV, XXXXXXX, _______,   _______, XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
@@ -239,11 +235,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         uint8_t key = special_key(keycode, record);
         if (key != SK_NONE) oled_special_pressed(key);
     }
-    switch (keycode) {
-        case OLED_NXT:
-            if (record->event.pressed) oled_next_mode();
-            return false; // handled, nothing to send to the computer
-    }
     return true;
 }
 
@@ -256,7 +247,7 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
 }
 
 void keyboard_post_init_user(void) {
-    oled_post_init_user(); // also loads user_config from EEPROM
+    oled_post_init_user();
 }
 
 void housekeeping_task_user(void) {

@@ -3,12 +3,11 @@
 //
 // OLED screens (128x32 each, horizontal):
 //   Left  = status panel: big layer name, QWERTY/Colemak, Caps, held modifiers, last special key pressed.
-//   Right = the Colemak-DH letters or Bongo Cat, switched with OLED_NXT on the ADJUST layer and saved to EEPROM.
-//           While NAV/SYM/NUM/ADJUST is held, it always shows that layer's cheat sheet.
+//   Right = cheat sheet for the held layer, or the Colemak-DH letters (none on QWERTY).
 //
 // Only the half plugged into USB (the "master") runs the keymap. QMK's SPLIT_*
-// options in config.h copy layer/mods/caps/WPM to the other half; the screen
-// mode and the special-key flash are sent over with a small custom transaction below.
+// options in config.h copy layer/mods/caps to the other half; the
+// special-key flash is sent over with a small custom transaction below.
 //
 // Drawing goes into our own 512-byte framebuffer, which is then copied into
 // QMK's OLED buffer. QMK only re-sends bytes that changed, so redrawing
@@ -17,31 +16,17 @@
 #include <string.h>
 #include "transactions.h"
 #include "oled_font.h"
-#include "bongo_frames.h"
 
 // ---------------------------------------------------------------------------
-// Modes, saved settings, and data shared between halves
+// Data shared between halves
 // ---------------------------------------------------------------------------
-
-enum oled_mode { MODE_CHEAT, MODE_BONGO, MODE_COUNT };
 
 // Keys flashed on the left screen when pressed (see special_key in keymap.c)
 enum special_key { SK_NONE, SK_ESC, SK_TAB, SK_ENT, SK_BSPC, SK_DEL, SK_VOICE };
 
-// QMK reserves 4 bytes of EEPROM for the keymap's own settings.
-typedef union {
-    uint32_t raw;
-    struct {
-        uint8_t oled_mode;
-    };
-} user_config_t;
-
-static user_config_t user_config;
-
-// What the master sends to the other half. Layer, mods, caps and WPM are
+// What the master sends to the other half. Layer, mods and caps are
 // already synced by QMK; this is just the extra state that's ours.
 typedef struct {
-    uint8_t mode;
     uint8_t special_key;
     uint8_t special_count; // bumped on every special key press, so repeats of the same key re-flash
     bool    screen_on;  // whether the master's screen is on
@@ -62,16 +47,7 @@ void oled_post_init_user(void) {
     // it looks dark; see oled_housekeeping_user.)
     if (is_keyboard_master()) oled_init(OLED_ROTATION_0);
 
-    user_config.raw = eeconfig_read_user();
-    if (user_config.oled_mode >= MODE_COUNT) user_config.oled_mode = MODE_CHEAT;
-    sync_state.mode = user_config.oled_mode;
     transaction_register_rpc(USER_SYNC_OLED, sync_slave_handler);
-}
-
-void oled_next_mode(void) {
-    sync_state.mode       = (sync_state.mode + 1) % MODE_COUNT;
-    user_config.oled_mode = sync_state.mode;
-    eeconfig_update_user(user_config.raw);
 }
 
 void oled_special_pressed(uint8_t key) {
@@ -189,13 +165,6 @@ static void draw_str2x(int x, int page, const char *s) {
     for (; *s; s++, x += 12) draw_char2x(x, page, (uint8_t)*s);
 }
 
-// Copy a sprite stored page by page (w columns x `pages` pages).
-static void blit_P(int x, int page, int w, int pages, const uint8_t *data) {
-    for (int p = 0; p < pages; p++) {
-        for (int i = 0; i < w; i++) put_col(x + i, page + p, pgm_read_byte(&data[p * w + i]));
-    }
-}
-
 // ---------------------------------------------------------------------------
 // Left screen: status panel
 //
@@ -293,12 +262,12 @@ static const cheat_sheet_t num_sheet = {{
     {' ', ' ',   ' ',   ' ',   ' ', ' ',          ',', '1', '2', '3', '=', ' '},
 }, 0, "", "thumb 0 ."};
 
-// Boxed letters are "special": Boot, QWERTY, Colemak, OLED mode. On NAV: W = Caps Word, B = herdr prefix,
+// Boxed letters are "special": Boot, QWERTY, Colemak. On NAV: W = Caps Word, B = herdr prefix,
 // </> = JetBrains previous/next change.
 // RGB: * on/off, H/h hue, S/s saturation, B/b brightness, >/< effect.
 static const cheat_sheet_t adjust_sheet = {{
     {' ',       ' ', ' ',       ' ',       ' ',       ' ',     ' ', ' ',    ' ',    ' ',    ' ', ' '},
-    {'!' | INV, ' ', 'Q' | INV, 'C' | INV, 'O' | INV, ' ',     ' ', ' ',    ' ',    ' ',    ' ', ' '},
+    {'!' | INV, ' ', 'Q' | INV, 'C' | INV, ' ',       ' ',     ' ', ' ',    ' ',    ' ',    ' ', ' '},
     {'*',       'H', 'S',       'B',       '>',       ' ',     ' ', '-',    'x',    '+',    ' ', ' '},
     {' ',       'h', 's',       'b',       '<',       ' ',     ' ', G_PREV, 'p',    G_PLAY, ' ', ' '},
 }, 0, NULL, NULL};
@@ -337,44 +306,13 @@ static void render_cheat(uint8_t layer) {
 }
 
 // ---------------------------------------------------------------------------
-// Right screen: Bongo Cat (idles when slow, taps faster the faster you type).
-// ---------------------------------------------------------------------------
-
-static void render_bongo(void) {
-    static uint32_t frame_timer;
-    static uint8_t  idle_frame, tap_frame;
-    uint8_t         wpm = get_current_wpm();
-    const uint8_t  *frame;
-
-    if (wpm <= 10) {
-        if (timer_elapsed32(frame_timer) > 300) {
-            frame_timer = timer_read32();
-            idle_frame  = (idle_frame + 1) % 5;
-        }
-        frame = bongo_idle[idle_frame];
-    } else if (wpm < 20) {
-        frame = bongo_prep[0];
-    } else {
-        uint32_t duration = wpm * 5 / 2 < 350 ? 450 - wpm * 5 / 2 : 100;
-        if (timer_elapsed32(frame_timer) > duration) {
-            frame_timer = timer_read32();
-            tap_frame ^= 1;
-        }
-        frame = bongo_tap[tap_frame];
-    }
-    blit_P(0, 0, SCREEN_W, PAGES, frame);
-}
-
-// ---------------------------------------------------------------------------
 
 static void render_right(void) {
     uint8_t layer = get_highest_layer(layer_state);
     if (layer >= _NAV) {
         render_cheat(layer); // holding a layer always shows its cheat sheet
-    } else if (sync_state.mode == MODE_CHEAT && get_highest_layer(default_layer_state) == _COLEMAK) {
+    } else if (get_highest_layer(default_layer_state) == _COLEMAK) {
         render_cheat(_COLEMAK);
-    } else {
-        render_bongo();
     }
 }
 
