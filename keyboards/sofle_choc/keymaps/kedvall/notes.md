@@ -1,6 +1,7 @@
 # Sofle Choc notes
 
-The key diagrams are in [keymap.svg](keymap.svg); run `./build_cheatsheets.py` after changing keymap.c to redraw it.
+The key diagrams are in [keymap.svg](keymap.svg). `./build.py` builds the firmware, redraws the diagrams and flashes
+both halves (each on its own USB cable); `./build.py --no-flash` skips the flashing.
 
 ## Layers
 

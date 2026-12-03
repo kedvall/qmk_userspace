@@ -329,6 +329,11 @@ void housekeeping_task_user(void) {
     oled_housekeeping_user();
 }
 
+// build.py sends "BOOT" over raw HID to put a half into its bootloader for flashing, instead of a RESET double-tap
+void raw_hid_receive(uint8_t *data, uint8_t length) {
+    if (length >= 4 && memcmp(data, "BOOT", 4) == 0) reset_keyboard();
+}
+
 // Which hand each key is on, for Chordal Hold (config.h): a home-row key pressed together with a key on the same
 // hand stays a letter. Thumbs and knob clicks ('*') count for either hand, so Cmd + the Tab thumb works one-handed.
 const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
