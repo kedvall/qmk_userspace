@@ -1,0 +1,392 @@
+layout: {qmk_keyboard: sofle_choc, layout_name: LAYOUT}
+layers:
+  QWERTY:
+  - ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '`']
+  - [VOICE, Q, W, E, R, T, Y, U, I, O, P, BSPC]
+  - [ESC, CTL A, OPT S, CMD D, F, G, H, J, CMD K, OPT L, CTL SCN, '''']
+  - [LSFT, Z, X, C, V, B, MUTE, MPLY, N, M, ',', .]
+  - [/, RSFT, '', '', TAB, SYM, NUM, NAV, SPC, ENT, '', '']
+  COLEMAK:
+  - ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '`']
+  - [VOICE, Q, W, F, P, B, J, L, U, Y, ;, BSPC]
+  - [ESC, CTL A, OPT R, CMD S, T, G, M, N, CMD E, OPT I, CTL O, '''']
+  - [LSFT, Z, X, C, D, V, MUTE, MPLY, K, H, ',', .]
+  - [/, RSFT, '', '', TAB, SYM, NUM, NAV, SPC, ENT, '', '']
+  MIRYOKU:
+  - ['`', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '`']
+  - [VOICE, Q, W, F, P, B, J, L, U, Y, '''', BSPC]
+  - [ESC, CTL A, OPT R, CMD S, T, G, M, N, CMD E, OPT I, CTL O, '''']
+  - [LSFT, Z, X, C, D, V, MUTE, MPLY, K, H, ',', .]
+  - [/, RSFT, '', '', ESC ADJ, SPC NAV, TAB, ENT SYM, BSP NUM, DEL, '', '']
+  OPT_DH:
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - F
+    - P
+    - B
+    - J
+    - L
+    - U
+    - Y
+    - ;
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - OPT R
+    - CMD S
+    - T
+    - {t: ▽, type: trans}
+    - M
+    - N
+    - CMD E
+    - OPT I
+    - CTL O
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - D
+    - V
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - K
+    - H
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  NAV:
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  - [F11, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F12]
+  - - {t: ▽, type: trans}
+    - LCTL
+    - LOPT
+    - LCMD
+    - LSFT
+    - CW TOGG
+    - ''
+    - LEFT
+    - DOWN
+    - UP
+    - RGHT
+    - DEL
+  - - {t: ▽, type: trans}
+    - ''
+    - ''
+    - CHG PRV
+    - CHG NXT
+    - ''
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - ''
+    - HOME
+    - PGDN
+    - PGUP
+  - - END
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  SYM:
+  - [F11, F1, F2, F3, F4, F5, F6, F7, F8, F9, F10, F12]
+  - - {t: ▽, type: trans}
+    - ''
+    - '`'
+    - '~'
+    - '|'
+    - HERDR
+    - ''
+    - '['
+    - ']'
+    - '{'
+    - '}'
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - '!'
+    - '@'
+    - '#'
+    - $
+    - '%'
+    - ^
+    - '&'
+    - '*'
+    - (
+    - )
+    - ''
+  - - {t: ▽, type: trans}
+    - \
+    - ''
+    - ''
+    - ''
+    - ''
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - ''
+    - '-'
+    - _
+    - '='
+  - - +
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  NUM:
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - /
+    - '7'
+    - '8'
+    - '9'
+    - '-'
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - LCTL
+    - LOPT
+    - LCMD
+    - LSFT
+    - ''
+    - '*'
+    - '4'
+    - '5'
+    - '6'
+    - +
+    - ''
+  - - {t: ▽, type: trans}
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - ','
+    - '1'
+    - '2'
+    - '3'
+  - - '='
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - '0'
+    - .
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  MSYM:
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - '{'
+    - '&'
+    - '*'
+    - (
+    - '}'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - ':'
+    - $
+    - '%'
+    - ^
+    - +
+    - ''
+    - RSFT
+    - RCMD
+    - ROPT
+    - RCTL
+    - ''
+  - - {t: ▽, type: trans}
+    - '~'
+    - '!'
+    - '@'
+    - '#'
+    - '|'
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - ''
+    - ''
+    - ''
+    - ''
+  - - ''
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - (
+    - )
+    - _
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  MNUM:
+  - - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - '['
+    - '7'
+    - '8'
+    - '9'
+    - ']'
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - {t: ▽, type: trans}
+  - - {t: ▽, type: trans}
+    - ;
+    - '4'
+    - '5'
+    - '6'
+    - '='
+    - ''
+    - RSFT
+    - RCMD
+    - ROPT
+    - RCTL
+    - ''
+  - - {t: ▽, type: trans}
+    - '`'
+    - '1'
+    - '2'
+    - '3'
+    - \
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - ''
+    - ''
+    - ''
+    - ''
+  - - ''
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - .
+    - '0'
+    - '-'
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+  ADJUST:
+  - ['', '', '', '', '', '', '', '', '', '', '', '']
+  - ['', QK BOOT, '', QWERTY, COLEMAK, MIRYOKU, RM TOGG, RM NEXT, RM HUEU, RM SATU, RM VALU, '']
+  - ['', LCTL, LOPT, LCMD, LSFT, '', '', MRWD, VOLD, VOLU, MFFD, '']
+  - - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - ''
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - ''
+    - ''
+    - ''
+    - ''
+  - - ''
+    - ''
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - MPLY
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
+    - {t: ▽, type: trans}
