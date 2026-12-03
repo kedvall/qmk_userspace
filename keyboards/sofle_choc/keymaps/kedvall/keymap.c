@@ -63,9 +63,10 @@ enum layers {
 #define CTL_O   RCTL_T(KC_O)
 
 // Double-tap keys (see the tap dances below the keymaps): Boot, the layouts, and layer locks, which keep a layer on
-// until Base or Extra is double-tapped. NAV's Caps key is one too: tap for Caps Word, double-tap for Caps Lock.
+// until Base or Extra is double-tapped; also copy-last-output, which is hard to undo if hit by accident. NAV's Caps key
+// is one too: tap for Caps Word, double-tap for Caps Lock.
 enum tap_dances {
-    TD_CAPS, TD_BOOT, TD_BASE, TD_EXTRA, TD_TAP, TD_NAV, TD_MOUSE, TD_MEDIA, TD_NUM, TD_SYM, TD_FUN,
+    TD_CAPS, TD_BOOT, TD_BASE, TD_EXTRA, TD_TAP, TD_NAV, TD_MOUSE, TD_MEDIA, TD_NUM, TD_SYM, TD_FUN, TD_COPY,
 };
 #define CAPS_TD TD(TD_CAPS)
 #define DT_BOOT TD(TD_BOOT)
@@ -89,8 +90,12 @@ enum tap_dances {
 // VoiceInk's shortcut, in toggle mode: tap to start dictating, tap again to stop. Plain F18 does things in JetBrains
 // IDEs, so it's sent with all four modifiers held, a combination nothing else binds.
 #define VOICE   HYPR(KC_F18)
-// Copies the previous terminal command's output: herdr runs ~/.config/herdr/copy-last-output.sh on Ctrl+Opt+Y
-#define CPY_OUT LCA(KC_Y)
+// Claude Code's voice input, bound to Hyper+V in ~/.claude/keybindings.json (see /voice). Claude Code doesn't
+// recognise F-keys there (Hyper+F19 did nothing), and Hyper+V is bound nowhere else (Ghostty's Cmd+V needs exactly Cmd).
+#define CLD_VOX HYPR(KC_V)
+// Copies the previous terminal command's output: herdr runs ~/.config/herdr/copy-last-output.sh on Ctrl+Opt+Y, which
+// a double-tap sends
+#define CPY_OUT TD(TD_COPY)
 // JetBrains Previous/Next Change, bound in the IDE keymap. Plain F7 is also Step Into while debugging.
 #define CHG_PRV HYPR(KC_F6)
 #define CHG_NXT HYPR(KC_F7)
@@ -105,7 +110,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |Voice |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  |CpyOut|
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Esc  | A Ctl| S Opt| D Cmd| F Sft|   G  |-------.    ,-------|   H  | J Sft| K Cmd| L Opt| ; Ctl|  '   |
+ * |Claude| A Ctl| S Opt| D Cmd| F Sft|   G  |-------.    ,-------|   H  | J Sft| K Cmd| L Opt| ; Ctl|  '   |
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
  * |Shift | Z Btn|   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  | / Btn|Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
@@ -116,7 +121,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_QWERTY] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
     VOICE,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                        KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    CPY_OUT,
-    KC_ESC,  CTL_A,   OPT_S,   CMD_D,   SHFT_F,  KC_G,                        KC_H,    SHFT_J,  CMD_K,   OPT_L,   CTL_SCN, KC_QUOT,
+    CLD_VOX, CTL_A,   OPT_S,   CMD_D,   SHFT_F,  KC_G,                        KC_H,    SHFT_J,  CMD_K,   OPT_L,   CTL_SCN, KC_QUOT,
     KC_LSFT, Z_BTN,   KC_X,    KC_C,    KC_V,    KC_B,    KC_MUTE,   KC_MPLY, KC_N,    KC_M,    KC_COMM, KC_DOT,  SLS_BTN, KC_RSFT,
                       XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, TAB_MOU,   ENT_SYM, BSP_NUM, DEL_FUN, XXXXXXX, XXXXXXX
 ),
@@ -128,7 +133,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |Voice |   Q  |   W  |   F  |   P  |   B  |                    |   J  |   L  |   U  |   Y  |   '  |CpyOut|
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Esc  | A Ctl| R Opt| S Cmd| T Sft|   G  |-------.    ,-------|   M  | N Sft| E Cmd| I Opt| O Ctl|  '   |
+ * |Claude| A Ctl| R Opt| S Cmd| T Sft|   G  |-------.    ,-------|   M  | N Sft| E Cmd| I Opt| O Ctl|  '   |
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
  * |Shift | Z Btn|   X  |   C  |   D  |   V  |-------|    |-------|   K  |   H  |   ,  |   .  | / Btn|Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
@@ -139,7 +144,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_COLEMAK] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
     VOICE,   KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, CPY_OUT,
-    KC_ESC,  CTL_A,   OPT_R,   CMD_S,   SHFT_T,  KC_G,                        KC_M,    SHFT_N,  CMD_E,   OPT_I,   CTL_O,   KC_QUOT,
+    CLD_VOX, CTL_A,   OPT_R,   CMD_S,   SHFT_T,  KC_G,                        KC_M,    SHFT_N,  CMD_E,   OPT_I,   CTL_O,   KC_QUOT,
     KC_LSFT, Z_BTN,   KC_X,    KC_C,    KC_D,    KC_V,    KC_MUTE,   KC_MPLY, KC_K,    KC_H,    KC_COMM, KC_DOT,  SLS_BTN, KC_RSFT,
                       XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, TAB_MOU,   ENT_SYM, BSP_NUM, DEL_FUN, XXXXXXX, XXXXXXX
 ),
@@ -359,6 +364,13 @@ static void base_tap(tap_dance_state_t *state, void *user_data) {
 
 #define BASE_TAP(layer) { .fn = {NULL, base_tap, NULL, NULL}, .user_data = (void *)(uintptr_t)(layer) }
 
+// Sends the shortcut in user_data on the second tap, straight away rather than after the double-tap window
+static void shortcut_tap(tap_dance_state_t *state, void *user_data) {
+    if (state->count == 2) tap_code16((uintptr_t)user_data);
+}
+
+#define SHORTCUT_TAP(kc) { .fn = {shortcut_tap, NULL, NULL, NULL}, .user_data = (void *)(uintptr_t)(kc) }
+
 tap_dance_action_t tap_dance_actions[] = {
     [TD_CAPS]  = ACTION_TAP_DANCE_FN_ADVANCED(caps_tap, NULL, NULL),
     [TD_BOOT]  = ACTION_TAP_DANCE_FN(boot_tap),
@@ -371,6 +383,7 @@ tap_dance_action_t tap_dance_actions[] = {
     [TD_NUM]   = BASE_TAP(_NUM),
     [TD_SYM]   = BASE_TAP(_SYM),
     [TD_FUN]   = BASE_TAP(_FUN),
+    [TD_COPY]  = SHORTCUT_TAP(LCA(KC_Y)),
 };
 
 // Which special key (if any) a press types, for the left screen. Tap-hold keys only count when tapped.

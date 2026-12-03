@@ -90,8 +90,9 @@ parse_config:
     KC_ROPT: {t: Opt, type: mod}
     KC_RCMD: {t: Cmd, type: mod}
     KC_RSFT: {t: Shift, type: mod}
-    VOICE: Voice
-    CPY_OUT: {t: Copy, h: output}
+    VOICE: {t: Voice, h: Ink}
+    CLD_VOX: {t: Voice, h: Claude}
+    CPY_OUT: {t: Copy, h: 2× output}
     CHG_PRV: Prev
     CHG_NXT: Next
     CAPS_TD: {t: Caps, h: 2× Lock}
