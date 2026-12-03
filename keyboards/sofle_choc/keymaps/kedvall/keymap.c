@@ -65,16 +65,6 @@ enum tap_dances { TD_CAPS };
 
 #include "oled.c" // screens; uses the layer and key names above
 
-// Q is a reach for the left pinky, so W + the key right of it (QWERTY E, Colemak F) pressed together also types it.
-// COMBO_ONLY_FROM_LAYER in config.h makes combos go by position, so this is the same two keys on both layouts.
-const uint16_t PROGMEM q_combo[] = {KC_W, KC_E, COMBO_END};
-combo_t key_combos[] = { COMBO(q_combo, KC_Q) };
-
-// Only on the letter layers: on NAV the same two keys are F2 + F3.
-bool combo_should_trigger(uint16_t combo_index, combo_t *combo, uint16_t keycode, keyrecord_t *record) {
-    return get_highest_layer(layer_state) < _NAV;
-}
-
 const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 /*
  * QWERTY. Ctl/Opt/Cmd under a letter = hold that letter for the modifier.

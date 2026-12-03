@@ -41,11 +41,6 @@
 // no accidental modifiers. Pause briefly before a shortcut.
 #define FLOW_TAP_TERM 150
 
-// ---- Q combo (keymap.c) ----
-#define COMBO_TERM 30            // both keys down within 30 ms; normal rolls are slower than that
-#define COMBO_ONLY_FROM_LAYER 0  // combos go by key position (QWERTY's keys), so they're the same on Colemak
-#define COMBO_SHOULD_TRIGGER
-
 // ---- OLEDs (see oled.c) ----
 // Screens stay on for 30 min after the last keypress. They also switch off
 // whenever the Mac sleeps (USB suspend), so this only matters while it's awake.

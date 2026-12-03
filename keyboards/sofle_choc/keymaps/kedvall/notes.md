@@ -3,26 +3,11 @@
 The key diagrams are in [keymap.svg](keymap.svg). `./build.py` builds the firmware, redraws the diagrams and flashes
 both halves (each on its own USB cable); `./build.py --no-flash` skips the flashing.
 
-## Layers
+## Not on the diagram
 
-Both bases, Colemak-DH and QWERTY, share Miryoku's thumbs and layers.
-
-| Layer  | Hold       |
-|--------|------------|
-| NAV    | Space      |
-| SYM    | Enter      |
-| NUM    | Bspc       |
-| MEDIA  | Esc        |
-
-On MEDIA, Shift + an RGB key runs it backwards.
-
-## Keyboard
-
-| Keys            | Does                                      |
-|-----------------|-------------------------------------------|
-| W + F           | Q (press together)                        |
-| NAV + M (QWERTY H) | Caps Word; double-tap for Caps Lock    |
-| Opt + letters   | type Colemak-DH, on the QWERTY base       |
+- On QWERTY, Opt + letters type Colemak-DH, so Opt shortcuts (AeroSpace) are the same keys on both layouts.
+- NAV's Caps key: double-tap for Caps Lock.
+- On MEDIA, Shift + an RGB key runs it backwards.
 
 ## Tabs and panes
 
