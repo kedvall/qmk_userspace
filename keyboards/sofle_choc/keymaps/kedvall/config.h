@@ -41,6 +41,9 @@
 // no accidental modifiers. Pause briefly before a shortcut.
 #define FLOW_TAP_TERM 150
 
+// ---- VIA: it keeps 4 layers unless told otherwise, and KeyPeek shows only what VIA has ----
+#define DYNAMIC_KEYMAP_LAYER_COUNT 11
+
 // ---- MOUSE layer: Miryoku's pointer settings, quicker to start and to reach full speed than QMK's ----
 #define MOUSEKEY_DELAY 0
 #define MOUSEKEY_INTERVAL 16

@@ -12,6 +12,8 @@ both halves (each on its own USB cable); `./build.py --no-flash` skips the flash
 - The far-right top key copies the last terminal command with its prompt and output (herdr,
   `~/.config/herdr/copy-last-output.sh`).
 - On MEDIA, Shift + an RGB key runs it backwards.
+- The KeyPeek app shows the keyboard on screen with the current layer and held keys; connect it with
+  `keyboard_info.json`. The firmware only sends it anything while it's connected.
 
 ## Tabs and panes
 

@@ -10,6 +10,9 @@
 // Ctrl/Opt/Cmd/Shift are on the home row (hold the key), Shift also on the outer pinky keys. Hold a modifier on the
 // hand opposite the key it goes with.
 #include QMK_KEYBOARD_H
+#include "dynamic_keymap.h"
+#include "fnv.h"
+#include "version.h" // QMK_BUILDDATE
 
 enum layers {
     _QWERTY,  // the saved layout is stored as its layer number, so these two stay first: moved, an old saved number
@@ -426,17 +429,24 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (on != layer_state_is(_OPT_DH)) layer_invert(_OPT_DH);
 }
 
+// VIA keeps its own copy of the keymap and only replaces it with this file's when the build date changes, so a second
+// build flashed the same day would keep running the first build's keymap. This replaces it on every new build instead.
+static void reload_keymap_after_new_build(void) {
+    // A hash of the build time ("2026-12-04-04:30:11"), to fit the 4 bytes of storage QMK sets aside for the keymap
+    uint32_t build = fnv_32a_str((char *)QMK_BUILDDATE, FNV1_32A_INIT);
+    if (eeconfig_read_user() != build) {
+        dynamic_keymap_reset();
+        eeconfig_update_user(build);
+    }
+}
+
 void keyboard_post_init_user(void) {
+    reload_keymap_after_new_build();
     oled_post_init_user();
 }
 
 void housekeeping_task_user(void) {
     oled_housekeeping_user();
-}
-
-// build.py sends "BOOT" over raw HID to put a half into its bootloader for flashing, instead of a RESET double-tap
-void raw_hid_receive(uint8_t *data, uint8_t length) {
-    if (length >= 4 && memcmp(data, "BOOT", 4) == 0) reset_keyboard();
 }
 
 // Which hand each key is on, for Chordal Hold (config.h): a home-row key pressed together with a key on the same

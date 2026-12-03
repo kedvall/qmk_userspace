@@ -1,7 +1,6 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["hidapi"]
 # ///
 """Builds the Sofle firmware, redraws keymap.svg and flashes it.
 
@@ -11,23 +10,20 @@
                             files, includes or rules.mk change)
 
 Labels and drawing settings for keymap.svg live in keymap_drawer.yaml. keymap.pdf is for printing: two A4 pages,
-without MEDIA.
+without MEDIA. keyboard_info.json is the board's layout for the KeyPeek overlay app, which asks for it on connecting.
 
-Flashing: every half plugged in over USB is sent into its bootloader over raw HID (see raw_hid_receive in keymap.c)
-and flashed. Most changes only need the plugged-in half, since the other one just reports its keys. To flash the other
-half too, plug it in and double-tap its RESET when asked. With both cables in, unplug one afterwards: each half then
-counts as the one plugged into the computer, and they don't work as a pair.
+Flashing: double-tap RESET on a half when asked, and it's flashed. Most changes only need the plugged-in half, since
+the other one just reports its keys. To flash the other half too, plug it in and double-tap its RESET when asked. With
+both cables in, unplug one afterwards: each half then counts as the one plugged into the computer, and they don't work
+as a pair.
 """
 import json
 import re
 import subprocess
 import sys
 import tempfile
-import threading
 import time
 from pathlib import Path
-
-import hid
 
 HERE = Path(__file__).resolve().parent
 USERSPACE = HERE.parents[3]
@@ -39,16 +35,20 @@ HIDDEN = {'OPT_DH', 'TAP'}
 # keymap.pdf's pages, four layers each in one column, the biggest the keys get on a portrait A4 sheet. MEDIA is left
 # off to keep it to two pages; keymap.svg has it.
 PRINT_PAGES = [['QWERTY', 'COLEMAK', 'SYM', 'NUM'], ['NAV', 'FUN', 'MOUSE', 'BUTTON']]
-# keyboard.json's USB IDs, and QMK's raw HID interface
-VID, PID = 0x424C, 0x5343
-RAW_USAGE_PAGE = 0xFF60
-# How long to wait for a second half in its bootloader after the first is done: time to plug it in and double-tap RESET
-SECOND_HALF_WAIT = 10
+# How long to wait for a half to turn up in its bootloader: time to double-tap RESET (and plug in the second half)
+BOOTLOADER_WAIT = 10
 
 
 def build(compiledb):
     extra = ['--compiledb'] if compiledb else []
     subprocess.run(['qmk', 'compile', *extra, '-kb', 'sofle_choc', '-km', 'kedvall'], cwd=USERSPACE, check=True)
+
+
+def write_keyboard_info():
+    info = subprocess.run(
+        ['qmk', 'info', '-kb', 'sofle_choc', '-m', '-f', 'json'], capture_output=True, text=True, check=True,
+    ).stdout
+    (HERE / 'keyboard_info.json').write_text(info)
 
 
 def layer_names(source, count):
@@ -113,29 +113,6 @@ def print_pdf(svgs):
     print(f'keymap.pdf: {len(svgs)} pages')
 
 
-def running_halves():
-    """USB paths of the halves running our firmware. A path follows the USB port, so it stays put across a reboot."""
-    return sorted({d['path'] for d in hid.enumerate(VID, PID) if d['usage_page'] == RAW_USAGE_PAGE})
-
-
-def send_to_bootloader(path):
-    def send():
-        device = hid.device()
-        device.open_path(path)
-        try:
-            device.write(b'\x00BOOT' + bytes(28))  # report ID 0, then the 32-byte raw HID report
-        except OSError:
-            pass
-        finally:
-            device.close()
-
-    # The half drops off USB as it reboots, and the write or close can then block for good. Give it a second, then
-    # carry on either way: the half has rebooted by then.
-    thread = threading.Thread(target=send, daemon=True)
-    thread.start()
-    thread.join(1)
-
-
 def in_bootloader():
     # picotool can hang while a half is still appearing on USB, so each check gets a few seconds at most
     try:
@@ -161,23 +138,14 @@ def load(label):
 
 
 def flash():
-    # Usually only the plugged-in half needs flashing: the other one just reports its keys. So flash every half that
-    # answers over USB, then give a few seconds for another half to turn up in its bootloader (plug it in and
-    # double-tap RESET) before finishing.
-    halves = running_halves()
-    for n, path in enumerate(halves, 1):
-        print(f'Half {n}: sending it to its bootloader')
-        send_to_bootloader(path)
-        if not wait_for(in_bootloader, 15):
-            raise SystemExit(f'Half {n} didn\'t show up in its bootloader')
-        load(f'Half {n}')
-    if not halves:
-        print('No half answering over USB: double-tap RESET on the half to flash')
-        if not wait_for(in_bootloader, 60):
-            raise SystemExit('No half showed up in its bootloader')
-        load('Half 1')
-    print(f'To flash the other half too: plug it in and double-tap its RESET within {SECOND_HALF_WAIT} s')
-    if wait_for(in_bootloader, SECOND_HALF_WAIT):
+    # Usually only the plugged-in half needs flashing: the other one just reports its keys. So one half must turn up,
+    # and a second one is optional.
+    print(f'Double-tap RESET on the half to flash (within {BOOTLOADER_WAIT} s)')
+    if not wait_for(in_bootloader, BOOTLOADER_WAIT):
+        raise SystemExit('No half showed up in its bootloader')
+    load('First half')
+    print(f'To flash the other half too: plug it in and double-tap its RESET within {BOOTLOADER_WAIT} s')
+    if wait_for(in_bootloader, BOOTLOADER_WAIT):
         load('Other half')
     else:
         print('Done')
@@ -186,6 +154,7 @@ def flash():
 def main():
     build('--compiledb' in sys.argv)
     draw_keymap()
+    write_keyboard_info()
     if '--no-flash' not in sys.argv:
         flash()
 
