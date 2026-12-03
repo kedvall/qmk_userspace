@@ -4,12 +4,14 @@ The key diagrams are in [keymap.svg](keymap.svg); run `./build_cheatsheets.py` a
 
 ## Layers
 
-| Layer  | Colemak-DH / QWERTY                | Miryoku    |
-|--------|------------------------------------|------------|
-| NAV    | hold right inner thumb             | hold Space |
-| SYM    | hold left middle thumb             | hold Enter |
-| NUM    | hold left inner thumb              | hold Bspc  |
-| MEDIA  | hold both inner thumbs (NUM + NAV) | hold Esc   |
+Both bases, Colemak-DH and QWERTY, share Miryoku's thumbs and layers.
+
+| Layer  | Hold       |
+|--------|------------|
+| NAV    | Space      |
+| SYM    | Enter      |
+| NUM    | Bspc       |
+| MEDIA  | Esc        |
 
 On MEDIA, Shift + an RGB key runs it backwards.
 
@@ -19,7 +21,6 @@ On MEDIA, Shift + an RGB key runs it backwards.
 |-----------------|-------------------------------------------|
 | W + F           | Q (press together)                        |
 | NAV + G         | Caps Word                                 |
-| NAV + '         | Delete (Miryoku has Del on a thumb)       |
 | Opt + letters   | type Colemak-DH, on the QWERTY base       |
 
 ## Tabs and panes
@@ -30,7 +31,7 @@ On MEDIA, Shift + an RGB key runs it backwards.
 | Ctrl + Opt + E / I  | herdr pane ↓ / ↑               |
 | Ctrl-B, then N / O  | herdr pane ← / →               |
 | Ctrl-B, then NUM −  | herdr split                    |
-| SYM + B             | Ctrl-B (Miryoku: hold O + B)   |
+| hold O + B          | Ctrl-B (QWERTY: hold ; + B)    |
 
 ## AeroSpace
 
@@ -44,8 +45,8 @@ On MEDIA, Shift + an RGB key runs it backwards.
 | NUM + Opt + 1–9           | extra workspaces                                    |
 | Opt + Tab                 | previous workspace                                  |
 | Opt + / or ,              | tiles or accordion layout                           |
-| Opt + − / +               | shrink / grow window (Colemak: both on NUM; Miryoku: − on NUM, + on SYM) |
-| Opt + Shift + ;           | service mode, then Opt + Shift + N E I O: join (Miryoku: SYM + Opt + :) |
+| Opt + NUM − / SYM +       | shrink / grow window                                |
+| SYM + Opt + :             | service mode, then Opt + Shift + N E I O: join      |
 
 | DH | QWERTY | Main screen | DH | QWERTY | Vertical screen |
 |----|--------|-------------|----|--------|-----------------|

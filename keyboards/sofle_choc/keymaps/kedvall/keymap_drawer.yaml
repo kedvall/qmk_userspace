@@ -8,7 +8,6 @@ parse_config:
   # Labels for keys as they're written in keymap.c; anything not listed keeps keymap-drawer's own label
   raw_binding_map:
     VOICE: Voice
-    HERDR: {t: ^B, h: herdr}
     CHG_PRV: Prev
     CHG_NXT: Next
     CW_TOGG: Caps Word

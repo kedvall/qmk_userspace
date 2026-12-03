@@ -227,7 +227,6 @@ static bool render_rgb_change(void) {
 static const char *base_name(uint8_t layer) {
     switch (layer) {
         case _COLEMAK: return "COLEMAK";
-        case _MIRYOKU: return "MIRYOKU";
         default:       return "QWERTY";
     }
 }
@@ -237,10 +236,8 @@ static void render_status(void) {
         const char *name;
         switch (get_highest_layer(layer_state & ~((layer_state_t)1 << _OPT_DH))) { // OPT_DH isn't a layer you choose
             case _NAV:    name = "NAV"; break;
-            case _SYM:
-            case _MSYM:   name = "SYM"; break;
-            case _NUM:
-            case _MNUM:   name = "NUM"; break;
+            case _SYM:    name = "SYM"; break;
+            case _NUM:    name = "NUM"; break;
             case _MEDIA:  name = "MEDIA"; break;
             default:      name = base_name(get_highest_layer(default_layer_state)); break;
         }
