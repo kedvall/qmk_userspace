@@ -131,7 +131,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |      | Ctrl | Opt  | Cmd  | Shift|CapsWd|-------.    ,-------|      | Left | Down |  Up  | Right| F12  |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |Shift |      |      |ChgPrv|ChgNxt| ^B   |-------|    |-------|      | Home | PgDn | PgUp | End  | Shift|
+ * |Shift |      |      |ChgPrv|ChgNxt|      |-------|    |-------|      | Home | PgDn | PgUp | End  | Shift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *            |      |      |      |      | /       /       \ held \  |      |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
@@ -140,28 +140,31 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
     KC_F11,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_DEL,
     _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, CW_TOGG,                    XXXXXXX, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, KC_F12,
-    _______, XXXXXXX, XXXXXXX, CHG_PRV, CHG_NXT, HERDR,   _______,   _______, XXXXXXX, KC_HOME, KC_PGDN, KC_PGUP, KC_END,  _______,
+    _______, XXXXXXX, XXXXXXX, CHG_PRV, CHG_NXT, XXXXXXX, _______,   _______, XXXXXXX, KC_HOME, KC_PGDN, KC_PGUP, KC_END,  _______,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
- * SYM (blue) - hold left middle thumb. Numbers are on NUM; the shifted ones here keep their number-row order.
+ * SYM (blue) - hold left middle thumb. The home row is the shifted number row, in order. Brackets and - _ = + sit
+ * on the right hand (the other hand from the thumb). The right inner column stays empty: it's a stretch, and the herdr
+ * split (-) is used a lot. On the left, | ~ ` go on the strongest fingers by how often they're used, \ mirrors the
+ * base layer's /, and ^B (herdr prefix) is on Colemak's B.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * | F12  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | F11  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |  `   |      |      |      |      |      |                    |      |      |      |      |      | Bspc |
+ * |      |      |   `  |   ~  |   |  |  ^B  |                    |      |   [  |   ]  |   {  |   }  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      |   !  |   @  |   #  |   $  |   %  |-------.    ,-------|   ^  |   &  |   *  |   (  |   )  |   |  |
+ * |      |   !  |   @  |   #  |   $  |   %  |-------.    ,-------|   ^  |   &  |   *  |   (  |   )  |      |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * | Shift|  =   |  ~   |  +   |   {  |   }  |-------|    |-------|   [  |   ]  |   _  |   -  |   \  | Shift|
+ * | Shift|   \  |      |      |      |      |-------|    |-------|      |   -  |   _  |   =  |   +  | Shift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *            |      |      |      | held | /       /       \      \  |      |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_SYM] = LAYOUT(
     KC_F12,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,
-    KC_GRV,  XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-    _______, KC_EXLM, KC_AT,   KC_HASH, KC_DLR,  KC_PERC,                     KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, KC_PIPE,
-    _______, KC_EQL,  KC_TILD, KC_PLUS, KC_LCBR, KC_RCBR, _______,   _______, KC_LBRC, KC_RBRC, KC_UNDS, KC_MINS, KC_BSLS, _______,
+    _______, XXXXXXX, KC_GRV,  KC_TILD, KC_PIPE, HERDR,                       XXXXXXX, KC_LBRC, KC_RBRC, KC_LCBR, KC_RCBR, _______,
+    _______, KC_EXLM, KC_AT,   KC_HASH, KC_DLR,  KC_PERC,                     KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, XXXXXXX,
+    _______, KC_BSLS, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,   _______, XXXXXXX, KC_MINS, KC_UNDS, KC_EQL,  KC_PLUS, _______,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
