@@ -7,6 +7,8 @@ both halves (each on its own USB cable); `./build.py --no-flash` skips the flash
 
 - On QWERTY, Opt + letters type Colemak-DH, so Opt shortcuts (AeroSpace) are the same keys on both layouts.
 - NAV's Caps key: double-tap for Caps Lock.
+- A "2× lock" key keeps that layer on until COLEMAK or QWERTY (on the same layer's top row) is double-tapped.
+- TAP (Colemak with no holds) has no layers, so its exit is Voice's key: double-tap it for the saved layout.
 - On MEDIA, Shift + an RGB key runs it backwards.
 
 ## Tabs and panes
@@ -52,4 +54,4 @@ mnemonics on dialog buttons.
 | Cmd + Enter       | Commit (in the Commit window), Push (in the Push one) |
 | Opt + Cmd + K     | Commit and Push (in the Commit window)                |
 | Shift + Cmd + K   | Push window                                           |
-| NAV + C / D       | previous / next change in the file                    |
+| NAV + Z / X       | previous / next change in the file                    |

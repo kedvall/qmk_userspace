@@ -41,6 +41,13 @@
 // no accidental modifiers. Pause briefly before a shortcut.
 #define FLOW_TAP_TERM 150
 
+// ---- MOUSE layer: Miryoku's pointer settings, quicker to start and to reach full speed than QMK's ----
+#define MOUSEKEY_DELAY 0
+#define MOUSEKEY_INTERVAL 16
+#define MOUSEKEY_WHEEL_DELAY 0
+#define MOUSEKEY_MAX_SPEED 6
+#define MOUSEKEY_TIME_TO_MAX 64
+
 // ---- OLEDs (see oled.c) ----
 // Screens stay on for 30 min after the last keypress. They also switch off
 // whenever the Mac sleeps (USB suspend), so this only matters while it's awake.

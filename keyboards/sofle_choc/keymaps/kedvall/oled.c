@@ -224,24 +224,30 @@ static bool render_rgb_change(void) {
     return true;
 }
 
-static const char *base_name(uint8_t layer) {
+static const char *layer_name(uint8_t layer) {
     switch (layer) {
         case _COLEMAK: return "COLEMAK";
+        case _TAP:     return "TAP";
+        case _NAV:     return "NAV";
+        case _MOUSE:   return "MOUSE";
+        case _MEDIA:   return "MEDIA";
+        case _NUM:     return "NUM";
+        case _SYM:     return "SYM";
+        case _FUN:     return "FUN";
+        case _BUTTON:  return "BUTTON";
         default:       return "QWERTY";
     }
 }
 
+// The layer in charge: the highest one held, or the base layer, which a layer lock can also make NAV, NUM and so on.
+// OPT_DH isn't a layer you choose, so it doesn't count.
+static uint8_t current_layer(void) {
+    return get_highest_layer((layer_state | default_layer_state) & ~((layer_state_t)1 << _OPT_DH));
+}
+
 static void render_status(void) {
     if (!render_rgb_change()) {
-        const char *name;
-        switch (get_highest_layer(layer_state & ~((layer_state_t)1 << _OPT_DH))) { // OPT_DH isn't a layer you choose
-            case _NAV:    name = "NAV"; break;
-            case _SYM:    name = "SYM"; break;
-            case _NUM:    name = "NUM"; break;
-            case _MEDIA:  name = "MEDIA"; break;
-            default:      name = base_name(get_highest_layer(default_layer_state)); break;
-        }
-        draw_str2x(0, 0, name);
+        draw_str2x(0, 0, layer_name(current_layer()));
 
         if (host_keyboard_led_state().caps_lock) {
             draw_label(SCREEN_W - 4 * 6 - 2, 1, "CAPS", true);
@@ -311,7 +317,6 @@ static uint16_t cell_keycode(uint8_t layer, uint8_t row, uint8_t col) {
 static uint8_t cheat_glyph(uint16_t kc) {
     if (IS_QK_MOD_TAP(kc)) kc = QK_MOD_TAP_GET_TAP_KEYCODE(kc);
     if (IS_QK_LAYER_TAP(kc)) kc = QK_LAYER_TAP_GET_TAP_KEYCODE(kc);
-    if (IS_QK_PERSISTENT_DEF_LAYER(kc)) return base_name(QK_PERSISTENT_DEF_LAYER_GET_LAYER(kc))[0] | INV;
     switch (kc) {
         case KC_NO:
         case KC_TRNS:   return 0;
@@ -325,6 +330,22 @@ static uint8_t cheat_glyph(uint16_t kc) {
         case KC_PGDN:   return G_PGDN;
         case KC_HOME:   return 'H';
         case KC_END:    return 'E';
+        case KC_INS:    return 'I';
+        case KC_PSCR:   return 'P';
+        case KC_SCRL:   return 'L';
+        case KC_PAUS:   return 'B'; // Pause/Break
+        case KC_APP:    return 'A';
+        case MS_LEFT:   return G_LEFT; // on MOUSE, the arrows move the pointer
+        case MS_DOWN:   return G_DOWN;
+        case MS_UP:     return G_UP;
+        case MS_RGHT:   return G_RGHT;
+        case MS_WHLU:   return G_PGUP; // and these scroll
+        case MS_WHLD:   return G_PGDN;
+        case MS_WHLL:   return '<';
+        case MS_WHLR:   return '>';
+        case MS_BTN1:   return '1';
+        case MS_BTN2:   return '2';
+        case MS_BTN3:   return '3';
         case KC_ESC:    return G_ESC;
         case KC_TAB:    return G_TAB;
         case KC_BSPC:   return G_BSPC;
@@ -345,6 +366,7 @@ static uint8_t cheat_glyph(uint16_t kc) {
         case KC_VOLD:   return '-';
         case KC_VOLU:   return '+';
         case KC_MUTE:   return 'x';
+        case KC_MSTP:   return 's';
         case RM_TOGG:   return '*';
         case RM_NEXT:   return '>';
         case RM_PREV:   return '<';
@@ -354,7 +376,17 @@ static uint8_t cheat_glyph(uint16_t kc) {
         case RM_SATD:   return 's';
         case RM_VALU:   return 'B'; // brightness
         case RM_VALD:   return 'b';
-        case QK_BOOT:   return '!' | INV;
+        case DT_BOOT:   return '!' | INV; // the double-tap keys, boxed
+        case DT_BASE:   return 'C' | INV;
+        case DT_EXTR:   return 'Q' | INV;
+        case DT_TAP:    return 'T' | INV;
+        case DT_EXIT:   return 'X' | INV;
+        case DT_NAV:
+        case DT_MOUS:
+        case DT_MED:
+        case DT_NUM:
+        case DT_SYM:
+        case DT_FUN:    return 'L' | INV; // layer lock
         case CAPS_TD:   return 'W' | INV; // Caps Word, or Caps Lock on a double-tap
         case CHG_PRV:   return '<' | INV;
         case CHG_NXT:   return '>' | INV;
@@ -476,7 +508,7 @@ static void render_cheat(uint8_t layer, bool base) {
 }
 
 static void render_right(void) {
-    uint8_t layer = get_highest_layer(layer_state);
+    uint8_t layer = current_layer();
     if (layer >= _NAV) {
         render_cheat(layer, false);
     } else {

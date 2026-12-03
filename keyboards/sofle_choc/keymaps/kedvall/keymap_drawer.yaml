@@ -16,23 +16,56 @@ draw_config:
     /* the index-finger home keys, which have the homing bump */
     :is(.layer-QWERTY, .layer-COLEMAK) :is(.keypos-28, .keypos-31) rect { stroke: #1d2128; stroke-width: 1.5; }
     g.held text.tap { font-size: 13px; } /* MEDIA fits its key */
-    .layer-MEDIA :is(.keypos-15, .keypos-16) text { font-size: 12px; } /* QWERTY and COLEMAK, with room to spare */
+    g.layout text.tap { font-size: 12px; } /* QWERTY and COLEMAK, with room to spare */
     g:has(text.hold) text.tap { transform: translateY(-5px); }
     text.hold { font-size: 10px; font-weight: 500; fill: #6b7280; transform: translateY(-6px); }
     g.keypos-54 text.hold, g.keypos-55 text.hold { transform: translateY(-20px); } /* the two taller thumbs */
 
 parse_config:
   # Labels for keys as they're written in keymap.c; anything not listed keeps keymap-drawer's own label. `t` is the
-  # main label, `h` the small one under it.
+  # main label, `h` the small one under it. "2×" marks a key that needs a double-tap.
   raw_binding_map:
     ESC_MED: {t: Esc, h: MEDIA, type: layer}
     SPC_NAV: {t: Space, h: NAV, type: layer}
+    TAB_MOU: {t: Tab, h: MOUSE, type: layer}
     ENT_SYM: {t: Enter, h: SYM, type: layer}
     BSP_NUM: {t: Bspc, h: NUM, type: layer}
-    MED_HLD: {t: MEDIA, h: held, type: held}
+    DEL_FUN: {t: Del, h: FUN, type: layer}
+    Z_BTN: {t: Z, h: BUTTON, type: layer}
+    SLS_BTN: {t: /, h: BUTTON, type: layer}
     NAV_HLD: {t: NAV, h: held, type: held}
-    SYM_HLD: {t: SYM, h: held, type: held}
+    MOU_HLD: {t: MOUSE, h: held, type: held}
+    MED_HLD: {t: MEDIA, h: held, type: held}
     NUM_HLD: {t: NUM, h: held, type: held}
+    SYM_HLD: {t: SYM, h: held, type: held}
+    FUN_HLD: {t: FUN, h: held, type: held}
+    DT_BOOT: {t: Boot, h: 2×}
+    DT_TAP: {t: Tap, h: 2×}
+    DT_EXIT: {t: Exit, h: 2×}
+    DT_EXTR: {t: QWERTY, h: 2×, type: layout}
+    DT_BASE: {t: COLEMAK, h: 2×, type: layout}
+    DT_NAV: {t: NAV, h: 2× lock}
+    DT_MOUS: {t: MOUSE, h: 2× lock}
+    DT_MED: {t: MEDIA, h: 2× lock}
+    DT_NUM: {t: NUM, h: 2× lock}
+    DT_SYM: {t: SYM, h: 2× lock}
+    DT_FUN: {t: FUN, h: 2× lock}
+    U_UND: Undo
+    U_CUT: Cut
+    U_CPY: Copy
+    U_PST: Paste
+    U_RDO: Redo
+    MS_LEFT: {t: ←, h: mouse}
+    MS_DOWN: {t: ↓, h: mouse}
+    MS_UP: {t: ↑, h: mouse}
+    MS_RGHT: {t: →, h: mouse}
+    MS_WHLL: {t: ←, h: wheel}
+    MS_WHLD: {t: ↓, h: wheel}
+    MS_WHLU: {t: ↑, h: wheel}
+    MS_WHLR: {t: →, h: wheel}
+    MS_BTN1: {t: Left, h: click}
+    MS_BTN2: {t: Right, h: click}
+    MS_BTN3: {t: Mid, h: click}
     CTL_A: {t: A, h: Ctrl, type: mod}
     OPT_S: {t: S, h: Opt, type: mod}
     CMD_D: {t: D, h: Cmd, type: mod}
@@ -60,7 +93,12 @@ parse_config:
     CHG_PRV: Prev
     CHG_NXT: Next
     CAPS_TD: {t: Caps, h: 2× Lock}
-    QK_BOOT: Boot
+    KC_INS: Ins
+    KC_PSCR: PrtSc
+    KC_SCRL: ScrLk
+    KC_PAUS: Pause
+    KC_APP: App
+    KC_MSTP: Stop
     RM_TOGG: {t: RGB, h: on/off}
     RM_NEXT: Effect
     RM_HUEU: Hue+
