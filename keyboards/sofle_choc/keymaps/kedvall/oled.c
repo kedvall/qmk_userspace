@@ -400,6 +400,7 @@ static uint8_t cheat_glyph(uint16_t kc) {
         case DT_SYM:
         case DT_FUN:    return 'L' | INV; // layer lock
         case CPY_OUT:   return 'Y' | INV; // copy the last command's output
+        case SCRNSHT:   return '5' | INV; // the screenshot toolbar
         case CAPS_TD:   return 'W' | INV; // Caps Word, or Caps Lock on a double-tap
         case CHG_PRV:   return '<' | INV;
         case CHG_NXT:   return '>' | INV;

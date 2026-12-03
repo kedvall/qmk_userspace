@@ -63,10 +63,10 @@ enum layers {
 #define CTL_O   RCTL_T(KC_O)
 
 // Double-tap keys (see the tap dances below the keymaps): Boot, the layouts, and layer locks, which keep a layer on
-// until Base or Extra is double-tapped; also copy-last-output, which is hard to undo if hit by accident. NAV's Caps key
-// is one too: tap for Caps Word, double-tap for Caps Lock.
+// until Base or Extra is double-tapped; also copy-last-output and the screenshot toolbar, which are easy to hit by
+// accident. NAV's Caps key is one too: tap for Caps Word, double-tap for Caps Lock.
 enum tap_dances {
-    TD_CAPS, TD_BOOT, TD_BASE, TD_EXTRA, TD_TAP, TD_NAV, TD_MOUSE, TD_MEDIA, TD_NUM, TD_SYM, TD_FUN, TD_COPY,
+    TD_CAPS, TD_BOOT, TD_BASE, TD_EXTRA, TD_TAP, TD_NAV, TD_MOUSE, TD_MEDIA, TD_NUM, TD_SYM, TD_FUN, TD_COPY, TD_SHOT,
 };
 #define CAPS_TD TD(TD_CAPS)
 #define DT_BOOT TD(TD_BOOT)
@@ -96,6 +96,9 @@ enum tap_dances {
 // Copies the previous terminal command's output: herdr runs ~/.config/herdr/copy-last-output.sh on Ctrl+Opt+Y, which
 // a double-tap sends
 #define CPY_OUT TD(TD_COPY)
+// macOS's screenshot toolbar, Cmd+Shift+5 (area, window or screen, or a recording; it remembers the last area picked),
+// on a double-tap. COLEMAK only: there ' is also where QWERTY has P, but on QWERTY this key is the only ' and ".
+#define SCRNSHT TD(TD_SHOT)
 // JetBrains Previous/Next Change, bound in the IDE keymap. Plain F7 is also Step Into while debugging.
 #define CHG_PRV HYPR(KC_F6)
 #define CHG_NXT HYPR(KC_F7)
@@ -133,7 +136,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |Voice |   Q  |   W  |   F  |   P  |   B  |                    |   J  |   L  |   U  |   Y  |   '  |CpyOut|
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |Claude| A Ctl| R Opt| S Cmd| T Sft|   G  |-------.    ,-------|   M  | N Sft| E Cmd| I Opt| O Ctl|  '   |
+ * |Claude| A Ctl| R Opt| S Cmd| T Sft|   G  |-------.    ,-------|   M  | N Sft| E Cmd| I Opt| O Ctl|ScrnSh|
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
  * |Shift | Z Btn|   X  |   C  |   D  |   V  |-------|    |-------|   K  |   H  |   ,  |   .  | / Btn|Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
@@ -144,7 +147,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_COLEMAK] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
     VOICE,   KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, CPY_OUT,
-    CLD_VOX, CTL_A,   OPT_R,   CMD_S,   SHFT_T,  KC_G,                        KC_M,    SHFT_N,  CMD_E,   OPT_I,   CTL_O,   KC_QUOT,
+    CLD_VOX, CTL_A,   OPT_R,   CMD_S,   SHFT_T,  KC_G,                        KC_M,    SHFT_N,  CMD_E,   OPT_I,   CTL_O,   SCRNSHT,
     KC_LSFT, Z_BTN,   KC_X,    KC_C,    KC_D,    KC_V,    KC_MUTE,   KC_MPLY, KC_K,    KC_H,    KC_COMM, KC_DOT,  SLS_BTN, KC_RSFT,
                       XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, TAB_MOU,   ENT_SYM, BSP_NUM, DEL_FUN, XXXXXXX, XXXXXXX
 ),
@@ -384,6 +387,7 @@ tap_dance_action_t tap_dance_actions[] = {
     [TD_SYM]   = BASE_TAP(_SYM),
     [TD_FUN]   = BASE_TAP(_FUN),
     [TD_COPY]  = SHORTCUT_TAP(LCA(KC_Y)),
+    [TD_SHOT]  = SHORTCUT_TAP(SCMD(KC_5)),
 };
 
 // Which special key (if any) a press types, for the left screen. Tap-hold keys only count when tapped.

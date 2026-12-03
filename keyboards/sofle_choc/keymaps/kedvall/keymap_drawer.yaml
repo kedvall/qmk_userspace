@@ -21,6 +21,7 @@ draw_config:
     g.layout text.tap { font-size: 12px; } /* QWERTY and COLEMAK, with room to spare */
     g:has(text.hold) text.tap { transform: translateY(-5px); }
     text.hold { font-size: 10px; font-weight: 500; fill: #6b7280; transform: translateY(-6px); }
+    text.hold tspan { font-size: 100% !important; } /* small labels are small already: no shrinking them further */
     g.keypos-54 text.hold, g.keypos-55 text.hold { transform: translateY(-20px); } /* the two taller thumbs */
 
 parse_config:
@@ -92,7 +93,8 @@ parse_config:
     KC_RSFT: {t: Shift, type: mod}
     VOICE: {t: Voice, h: Ink}
     CLD_VOX: {t: Voice, h: Claude}
-    CPY_OUT: {t: Copy, h: 2× output}
+    CPY_OUT: {t: Output, h: 2×}
+    SCRNSHT: {t: Shot, h: 2×}
     CHG_PRV: Prev
     CHG_NXT: Next
     CAPS_TD: {t: Caps, h: 2× Lock}
