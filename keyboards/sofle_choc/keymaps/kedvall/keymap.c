@@ -19,8 +19,6 @@ enum layers {
     _ADJUST, // NUM + NAV held together
 };
 
-#include "oled.c" // screens; uses the layer names above
-
 // Layer keys are plain holds: no tap action, so nothing waits to see whether they were tapped.
 #define NAV     MO(_NAV)
 #define SYM     MO(_SYM)
@@ -51,6 +49,8 @@ enum layers {
 // JetBrains Previous/Next Change, bound in the IDE keymap. Plain F7 is also Step Into while debugging.
 #define CHG_PRV HYPR(KC_F6)
 #define CHG_NXT HYPR(KC_F7)
+
+#include "oled.c" // screens; uses the layer and key names above
 
 // Q is a reach for the left pinky, so W + the key right of it (QWERTY E, Colemak F) pressed together also types it.
 // COMBO_ONLY_FROM_LAYER in config.h makes combos go by position, so this is the same two keys on both layouts.

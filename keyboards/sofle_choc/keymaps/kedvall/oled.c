@@ -3,7 +3,7 @@
 //
 // OLED screens (128x32 each, horizontal):
 //   Left  = status panel: big layer name, QWERTY/Colemak, Caps, held modifiers, last special key pressed.
-//   Right = cheat sheet for the held layer, or the Colemak-DH letters (none on QWERTY).
+//   Right = cheat sheet for the held layer, or the base layout's letters.
 //
 // Only the half plugged into USB (the "master") runs the keymap. QMK's SPLIT_*
 // options in config.h copy layer/mods/caps to the other half; the
@@ -40,6 +40,8 @@ static void sync_slave_handler(uint8_t in_len, const void *in_data, uint8_t out_
     if (in_len == sizeof(sync_state)) memcpy(&sync_state, in_data, sizeof(sync_state));
 }
 
+static void cheat_init(void);
+
 void oled_post_init_user(void) {
     // QMK sets the screen up once at boot, and the left one misses it after every other reset button press: the
     // screens redraw constantly, so the reset lands mid-update and the setup only flushes what the screen was
@@ -48,6 +50,7 @@ void oled_post_init_user(void) {
     if (is_keyboard_master()) oled_init(OLED_ROTATION_0);
 
     transaction_register_rpc(USER_SYNC_OLED, sync_slave_handler);
+    cheat_init();
 }
 
 void oled_special_pressed(uint8_t key) {
@@ -174,6 +177,13 @@ static void draw_str2x(int x, int page, const char *s) {
 //   ⌘cmd  ⌥opt  ⌃ctl  ⇧sft     <- boxed while held
 // ---------------------------------------------------------------------------
 
+static const char *base_name(uint8_t layer) {
+    switch (layer) {
+        case _COLEMAK: return "COLEMAK";
+        default:       return "QWERTY";
+    }
+}
+
 static void render_status(void) {
     const char *layer_name;
     switch (get_highest_layer(layer_state & ~((layer_state_t)1 << _OPT_DH))) { // OPT_DH isn't a layer you choose
@@ -185,7 +195,7 @@ static void render_status(void) {
     }
     draw_str2x(0, 0, layer_name);
 
-    const char *base = get_highest_layer(default_layer_state) == _COLEMAK ? "COLEMAK" : "QWERTY";
+    const char *base = base_name(get_highest_layer(default_layer_state));
     draw_str(SCREEN_W - (int)strlen(base) * 6, 0, base, false);
 
     if (host_keyboard_led_state().caps_lock) {
@@ -221,98 +231,215 @@ static void render_status(void) {
 }
 
 // ---------------------------------------------------------------------------
-// Right screen: cheat sheets. One cell per key, 4 rows x 12 keys, laid out like
-// the keyboard (6 left, gap, 6 right). ' ' = nothing/transparent.
-// Keep these in sync with keymap.c when you change a layer.
+// Right screen: cheat sheets, read from the keymap itself. One cell per key, 4 rows x 12 keys, laid out like the
+// keyboard (6 left, gap, 6 right). A faint dot marks a key that does nothing or falls through to the base layer.
 // ---------------------------------------------------------------------------
 
-typedef struct {
-    uint8_t     cells[4][12];
-    uint8_t     text_row;   // row drawn as the two strings below instead of cells (for F-keys)
-    const char *text_left;  // NULL = no text row
-    const char *text_right;
-} cheat_sheet_t;
+// Which cell each key is drawn in: row * 12 + column + 1, or THUMB + n for thumb n (left outer to right outer).
+// Knob clicks (0) aren't drawn.
+#define THUMB 0x80
+static const uint8_t cheat_cells[MATRIX_ROWS][MATRIX_COLS] = LAYOUT(
+     1,  2,  3,  4,  5,  6,                         7,  8,  9, 10, 11, 12,
+    13, 14, 15, 16, 17, 18,                        19, 20, 21, 22, 23, 24,
+    25, 26, 27, 28, 29, 30,                        31, 32, 33, 34, 35, 36,
+    37, 38, 39, 40, 41, 42,  0,                 0, 43, 44, 45, 46, 47, 48,
+        THUMB + 0, THUMB + 1, THUMB + 2, THUMB + 3, THUMB + 4,
+        THUMB + 5, THUMB + 6, THUMB + 7, THUMB + 8, THUMB + 9
+);
+static keypos_t cell_pos[4][12], thumb_pos[10];
 
-// Base letters while learning Colemak-DH. Outer columns are left off: they're the same keys as on QWERTY.
-static const cheat_sheet_t base_sheet = {{
-    {' ', ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', ' '},
-    {' ', 'Q', 'W', 'F', 'P', 'B',              'J', 'L', 'U', 'Y', ';', ' '},
-    {' ', 'A', 'R', 'S', 'T', 'G',              'M', 'N', 'E', 'I', 'O', ' '},
-    {' ', 'Z', 'X', 'C', 'D', 'V',              'K', 'H', ',', '.', '/', ' '},
-}, 0, NULL, NULL};
-
-static const cheat_sheet_t nav_sheet = {{
-    {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
-    {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
-    {' ', G_CTL, G_OPT, G_CMD, G_SFT, 'W' | INV,  ' ', G_LEFT, G_DOWN, G_UP, G_RGHT, ' '},
-    {' ', ' ',   ' ',   '<' | INV, '>' | INV, 'B' | INV,  ' ', 'H', G_PGDN, G_PGUP, 'E', ' '},
-}, 1, "F11 F1-5", "F6-10 Del"};
-
-static const cheat_sheet_t sym_sheet = {{
-    {' ',   ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', ' '},
-    {'`',   ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', G_BSPC},
-    {' ',   '!', '@', '#', '$', '%',              '^', '&', '*', '(', ')', '|'},
-    {' ',   '=', '~', '+', '{', '}',              '[', ']', '_', '-', '\\', ' '},
-}, 0, "F12 F1-F5", "F6-F11"};
-
-static const cheat_sheet_t num_sheet = {{
-    {' ', ' ',   ' ',   ' ',   ' ', ' ',          ' ', ' ', ' ', ' ', ' ', ' '},
-    {' ', ' ',   ' ',   ' ',   ' ', ' ',          '/', '7', '8', '9', '-', ' '},
-    {' ', G_CTL, G_OPT, G_CMD, G_SFT, ' ',        '*', '4', '5', '6', '+', ' '},
-    {' ', ' ',   ' ',   ' ',   ' ', ' ',          ',', '1', '2', '3', '=', ' '},
-}, 0, "", "thumb 0 ."};
-
-// Boxed letters are "special": Boot, QWERTY, Colemak. On NAV: W = Caps Word, B = herdr prefix,
-// </> = JetBrains previous/next change.
-// RGB: * on/off, H/h hue, S/s saturation, B/b brightness, >/< effect.
-static const cheat_sheet_t adjust_sheet = {{
-    {' ',       ' ', ' ',       ' ',       ' ',       ' ',     ' ', ' ',    ' ',    ' ',    ' ', ' '},
-    {'!' | INV, ' ', 'Q' | INV, 'C' | INV, ' ',       ' ',     ' ', ' ',    ' ',    ' ',    ' ', ' '},
-    {'*',       'H', 'S',       'B',       '>',       ' ',     ' ', '-',    'x',    '+',    ' ', ' '},
-    {' ',       'h', 's',       'b',       '<',       ' ',     ' ', G_PREV, 'p',    G_PLAY, ' ', ' '},
-}, 0, NULL, NULL};
-
-static int cheat_cell_x(uint8_t col) {
-    return col < 6 ? 2 + col * 10 : 70 + (col - 6) * 10;
+static void cheat_init(void) {
+    for (uint8_t r = 0; r < MATRIX_ROWS; r++) {
+        for (uint8_t c = 0; c < MATRIX_COLS; c++) {
+            uint8_t cell = cheat_cells[r][c];
+            if (cell & THUMB) {
+                thumb_pos[cell & ~THUMB] = MAKE_KEYPOS(r, c);
+            } else if (cell) {
+                cell_pos[(cell - 1) / 12][(cell - 1) % 12] = MAKE_KEYPOS(r, c);
+            }
+        }
+    }
 }
 
-static void render_cheat(uint8_t layer) {
-    const cheat_sheet_t *sheet;
-    switch (layer) {
-        case _NAV:    sheet = &nav_sheet; break;
-        case _SYM:    sheet = &sym_sheet; break;
-        case _NUM:    sheet = &num_sheet; break;
-        case _ADJUST: sheet = &adjust_sheet; break;
-        default:      sheet = &base_sheet; break;
+static uint16_t cell_keycode(uint8_t layer, uint8_t row, uint8_t col) {
+    return keymap_key_to_keycode(layer, cell_pos[row][col]);
+}
+
+// What a key shows: the character it types, an icon, or a boxed letter (INV) for keys that do something other than
+// type. 0 = nothing. Characters come from QMK's own table for SEND_STRING (character -> key + Shift), read backwards.
+static uint8_t cheat_glyph(uint16_t kc) {
+    if (IS_QK_MOD_TAP(kc)) kc = QK_MOD_TAP_GET_TAP_KEYCODE(kc);
+    if (IS_QK_LAYER_TAP(kc)) kc = QK_LAYER_TAP_GET_TAP_KEYCODE(kc);
+    if (IS_QK_PERSISTENT_DEF_LAYER(kc)) return base_name(QK_PERSISTENT_DEF_LAYER_GET_LAYER(kc))[0] | INV;
+    switch (kc) {
+        case KC_NO:
+        case KC_TRNS:   return 0;
+        case KC_A ... KC_Z: return 'A' + (kc - KC_A);
+        case KC_F1 ... KC_F12: return 'F'; // a lone one; rows of them are written out (see cheat_fkey_text)
+        case KC_LEFT:   return G_LEFT;
+        case KC_DOWN:   return G_DOWN;
+        case KC_UP:     return G_UP;
+        case KC_RGHT:   return G_RGHT;
+        case KC_PGUP:   return G_PGUP;
+        case KC_PGDN:   return G_PGDN;
+        case KC_HOME:   return 'H';
+        case KC_END:    return 'E';
+        case KC_ESC:    return G_ESC;
+        case KC_TAB:    return G_TAB;
+        case KC_BSPC:   return G_BSPC;
+        case KC_DEL:    return G_DEL;
+        case KC_LCTL:
+        case KC_RCTL:   return G_CTL;
+        case KC_LALT:
+        case KC_RALT:   return G_OPT;
+        case KC_LGUI:
+        case KC_RGUI:   return G_CMD;
+        case KC_LSFT:
+        case KC_RSFT:   return G_SFT;
+        case KC_MPRV:
+        case KC_MRWD:   return G_PREV;
+        case KC_MNXT:
+        case KC_MFFD:   return G_PLAY;
+        case KC_MPLY:   return 'p';
+        case KC_VOLD:   return '-';
+        case KC_VOLU:   return '+';
+        case KC_MUTE:   return 'x';
+        case RM_TOGG:   return '*';
+        case RM_NEXT:   return '>';
+        case RM_PREV:   return '<';
+        case RM_HUEU:   return 'H';
+        case RM_HUED:   return 'h';
+        case RM_SATU:   return 'S';
+        case RM_SATD:   return 's';
+        case RM_VALU:   return 'B'; // brightness
+        case RM_VALD:   return 'b';
+        case QK_BOOT:   return '!' | INV;
+        case CW_TOGG:   return 'W' | INV; // Caps Word
+        case CHG_PRV:   return '<' | INV;
+        case CHG_NXT:   return '>' | INV;
     }
-    for (uint8_t row = 0; row < 4; row++) {
-        if (row == sheet->text_row && sheet->text_left) {
-            draw_str(2, row, sheet->text_left, false);
-            draw_str(70, row, sheet->text_right, false);
-            continue;
+    bool shifted = false;
+    if (IS_QK_MODS(kc)) {
+        uint8_t mods = QK_MODS_GET_MODS(kc) & 0x0F; // without the left/right bit
+        kc           = QK_MODS_GET_BASIC_KEYCODE(kc);
+        if (mods != MOD_LSFT) return (cheat_glyph(kc) & ~INV) | INV; // a shortcut like Ctrl-B: its key, boxed
+        shifted = true;
+    }
+    for (uint8_t c = '!'; c < 0x7F; c++) {
+        bool c_shifted = (pgm_read_byte(&ascii_to_shift_lut[c / 8]) >> (c % 8)) & 1;
+        if (pgm_read_byte(&ascii_to_keycode_lut[c]) == kc && c_shifted == shifted) return c;
+    }
+    return '?'; // not in this list yet
+}
+
+static char *append_str(char *p, const char *s) {
+    while (*s) *p++ = *s++;
+    *p = 0;
+    return p;
+}
+
+static char *append_num(char *p, uint8_t n) {
+    if (n >= 10) *p++ = '0' + n / 10;
+    *p++ = '0' + n % 10;
+    *p   = 0;
+    return p;
+}
+
+// A half-row with three or more F-keys is written out as text ("F11 F1-5"): F10 doesn't fit in a cell.
+static bool cheat_fkey_text(uint8_t layer, uint8_t row, uint8_t half, char *out) {
+    uint8_t fkeys = 0;
+    for (uint8_t i = 0; i < 6; i++) {
+        uint16_t kc = cell_keycode(layer, row, half * 6 + i);
+        if (kc >= KC_F1 && kc <= KC_F12) fkeys++;
+    }
+    if (fkeys < 3) return false;
+
+    char *p = out;
+    *p      = 0;
+    for (uint8_t i = 0; i < 6;) {
+        uint16_t kc  = cell_keycode(layer, row, half * 6 + i);
+        uint8_t  run = 1;
+        if (kc >= KC_F1 && kc <= KC_F12) {
+            while (i + run < 6 && cell_keycode(layer, row, half * 6 + i + run) == kc + run && kc + run <= KC_F12) run++;
+            if (run < 3) run = 1; // only longer runs become a range
+            if (p != out) *p++ = ' ';
+            *p++ = 'F';
+            p    = append_num(p, kc - KC_F1 + 1);
+            if (run > 1) {
+                *p++ = '-';
+                p    = append_num(p, kc - KC_F1 + run);
+            }
+        } else {
+            uint8_t g = cheat_glyph(kc) & ~INV;
+            if (g) {
+                if (p != out) *p++ = ' ';
+                *p++ = g;
+                *p   = 0;
+            }
         }
-        for (uint8_t col = 0; col < 12; col++) {
-            uint8_t c = sheet->cells[row][col];
-            if (c == ' ') {
-                put_col(cheat_cell_x(col) + 2, row, 0x10); // faint dot marks the key position
+        i += run;
+    }
+    return true;
+}
+
+// The thumb keys as text ("thumb ( ) _"), for a half whose number row is otherwise empty.
+static bool cheat_thumb_text(uint8_t layer, uint8_t half, char *out) {
+    char *p   = append_str(out, "thumb");
+    bool  any = false;
+    for (uint8_t i = 0; i < 5; i++) {
+        uint8_t g = cheat_glyph(keymap_key_to_keycode(layer, thumb_pos[half * 5 + i])) & ~INV;
+        if (g) {
+            *p++ = ' ';
+            *p++ = g;
+            *p   = 0;
+            any  = true;
+        }
+    }
+    return any;
+}
+
+static bool cheat_half_empty(uint8_t layer, uint8_t row, uint8_t half) {
+    for (uint8_t i = 0; i < 6; i++) {
+        if (cheat_glyph(cell_keycode(layer, row, half * 6 + i))) return false;
+    }
+    return true;
+}
+
+static void draw_cell(uint8_t col, uint8_t row, uint8_t glyph) {
+    int x = col < 6 ? 2 + col * 10 : 70 + (col - 6) * 10;
+    if (!glyph) {
+        put_col(x + 2, row, 0x10); // faint dot marks the key position
+        return;
+    }
+    bool inverted = glyph & INV;
+    if (inverted) put_col(x - 1, row, 0xFF);
+    draw_char(x, row, glyph & ~INV, inverted);
+}
+
+// A base layout shows only its letter block: the number row and outer columns are the same on every layout.
+static void render_cheat(uint8_t layer, bool base) {
+    char text[24];
+    for (uint8_t row = 0; row < 4; row++) {
+        for (uint8_t half = 0; half < 2; half++) {
+            if (!base && (cheat_fkey_text(layer, row, half, text) ||
+                          (row == 0 && cheat_half_empty(layer, 0, half) && cheat_thumb_text(layer, half, text)))) {
+                draw_str(half ? 70 : 2, row, text, false);
                 continue;
             }
-            bool inverted = c & INV;
-            int  x        = cheat_cell_x(col);
-            if (inverted) put_col(x - 1, row, 0xFF);
-            draw_char(x, row, c & 0x7F, inverted);
+            for (uint8_t i = 0; i < 6; i++) {
+                bool shown = !base || (row > 0 && i != (half ? 5 : 0));
+                draw_cell(half * 6 + i, row, shown ? cheat_glyph(cell_keycode(layer, row, half * 6 + i)) : 0);
+            }
         }
     }
 }
-
-// ---------------------------------------------------------------------------
 
 static void render_right(void) {
     uint8_t layer = get_highest_layer(layer_state);
     if (layer >= _NAV) {
-        render_cheat(layer); // holding a layer always shows its cheat sheet
-    } else if (get_highest_layer(default_layer_state) == _COLEMAK) {
-        render_cheat(_COLEMAK);
+        render_cheat(layer, false);
+    } else {
+        render_cheat(get_highest_layer(default_layer_state), true);
     }
 }
 
