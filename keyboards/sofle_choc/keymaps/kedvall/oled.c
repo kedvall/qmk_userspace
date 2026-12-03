@@ -180,6 +180,7 @@ static void draw_str2x(int x, int page, const char *s) {
 static const char *base_name(uint8_t layer) {
     switch (layer) {
         case _COLEMAK: return "COLEMAK";
+        case _MIRYOKU: return "MIRYOKU";
         default:       return "QWERTY";
     }
 }
@@ -188,8 +189,10 @@ static void render_status(void) {
     const char *layer_name;
     switch (get_highest_layer(layer_state & ~((layer_state_t)1 << _OPT_DH))) { // OPT_DH isn't a layer you choose
         case _NAV:    layer_name = "NAV"; break;
-        case _SYM:    layer_name = "SYM"; break;
-        case _NUM:    layer_name = "NUM"; break;
+        case _SYM:
+        case _MSYM:   layer_name = "SYM"; break;
+        case _NUM:
+        case _MNUM:   layer_name = "NUM"; break;
         case _ADJUST: layer_name = "ADJUST"; break;
         default:      layer_name = "BASE"; break;
     }
