@@ -30,8 +30,7 @@ HERE = Path(__file__).resolve().parent
 USERSPACE = HERE.parents[3]
 UF2 = USERSPACE / 'sofle_choc_kedvall.uf2'
 KEYMAP_DRAWER = ['uvx', '--from', 'keymap-drawer', 'keymap', '-c', str(HERE / 'keymap_drawer.yaml')]
-# Overlays that only repeat base keys: QWERTY's Opt (the Colemak-DH letters) and plain index letters (index Shift off)
-HIDDEN = {'OPT_DH', 'QW_PLN', 'DH_PLN'}
+HIDDEN = {'OPT_DH'}  # QWERTY's Opt overlay: the Colemak-DH letters again, nothing new to learn from it
 # keyboard.json's USB IDs, and QMK's raw HID interface
 VID, PID = 0x424C, 0x5343
 RAW_USAGE_PAGE = 0xFF60

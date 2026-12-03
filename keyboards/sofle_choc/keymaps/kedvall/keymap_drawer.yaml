@@ -1,13 +1,13 @@
-# keymap-drawer settings for keymap.svg (see build_cheatsheets.py). Only what differs from its defaults;
+# keymap-drawer settings for keymap.svg (see build.py). Only what differs from its defaults;
 # `uvx --from keymap-drawer keymap dump-config` lists the rest.
 draw_config:
-  # Labels longer than this get a smaller font, so Colemak on MEDIA fits its key
-  shrink_wide_legends: 6
+  # Labels longer than this get a smaller font, so QWERTY / COLEMAK on MEDIA fit their keys
+  shrink_wide_legends: 5
   # Layer names on keys get plain text, not keymap-drawer's underlined links
   style_layer_activators: false
-  # The look of the old hand-made cheat sheet: semibold sans text, layer keys blue, modifiers green, and on each layer
-  # the thumb holding it dark (the `type`s set below). A key with a small label (`h`) has its main label raised and
-  # the small one lifted off the bottom edge, so the pair sits centred.
+  # The look of the old hand-made cheat sheet: semibold sans text, layer keys blue, modifiers green (the `type`s set
+  # below; the thumb holding each layer keeps keymap-drawer's own `held` colour). A key with a small label (`h`) has
+  # its main label raised and the small one lifted off the bottom edge, so the pair sits centred.
   svg_extra_style: |
     svg.keymap { font-family: Inter, -apple-system, "SF Pro Text", system-ui, sans-serif; font-weight: 600; }
     text.tap { dominant-baseline: central; } /* centre on the letter height, not lowercase: labels are mostly capitals */
@@ -15,10 +15,8 @@ draw_config:
     rect.mod { fill: #d6ecd9; }
     /* the index-finger home keys, which have the homing bump */
     :is(.layer-QWERTY, .layer-COLEMAK) :is(.keypos-28, .keypos-31) rect { stroke: #1d2128; stroke-width: 1.5; }
-    rect.held { fill: #1d2128; stroke: #1d2128; }
-    g.held text { fill: #fff; }
     g.held text.tap { font-size: 13px; } /* MEDIA fits its key */
-    g.held text.hold { fill: #c9ced6; }
+    .layer-MEDIA :is(.keypos-15, .keypos-16) text { font-size: 12px; } /* QWERTY and COLEMAK, with room to spare */
     g:has(text.hold) text.tap { transform: translateY(-5px); }
     text.hold { font-size: 10px; font-weight: 500; fill: #6b7280; transform: translateY(-6px); }
     g.keypos-54 text.hold, g.keypos-55 text.hold { transform: translateY(-20px); } /* the two taller thumbs */
@@ -62,9 +60,6 @@ parse_config:
     CHG_PRV: Prev
     CHG_NXT: Next
     CAPS_TD: {t: Caps, h: 2× Lock}
-    IDX_SFT: Index Shift
-    QWERTY: Qwerty
-    COLEMAK: Colemak
     QK_BOOT: Boot
     RM_TOGG: {t: RGB, h: on/off}
     RM_NEXT: Effect
