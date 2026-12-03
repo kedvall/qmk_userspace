@@ -57,3 +57,6 @@
 #define SPLIT_LED_STATE_ENABLE   // Caps Lock
 #define SPLIT_OLED_ENABLE        // both screens wake/sleep together
 #define SPLIT_TRANSACTION_IDS_USER USER_SYNC_OLED // our own data: special-key flash, Caps Word
+
+// The left screen shows the RGB effect's name while you change it
+#define RGB_MATRIX_MODE_NAME_ENABLE

@@ -2,11 +2,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 //
 // OLED screens (128x32 each, horizontal):
-//   Left  = status panel: big layer name, QWERTY/Colemak, Caps, held modifiers, last special key pressed.
+//   Left  = status panel: big layer name, Caps, tapped special keys, held modifiers, RGB effect while changing it.
 //   Right = cheat sheet for the held layer, or the base layout's letters.
 //
 // Only the half plugged into USB (the "master") runs the keymap. QMK's SPLIT_*
-// options in config.h copy layer/mods/caps to the other half; the
+// options in config.h copy layer/mods/caps/RGB settings to the other half; the
 // special-key flash is sent over with a small custom transaction below.
 //
 // Drawing goes into our own 512-byte framebuffer, which is then copied into
@@ -21,10 +21,10 @@
 // Data shared between halves
 // ---------------------------------------------------------------------------
 
-// Keys flashed on the left screen when pressed (see special_key in keymap.c)
-enum special_key { SK_NONE, SK_ESC, SK_TAB, SK_ENT, SK_BSPC, SK_DEL, SK_VOICE };
+// Keys on the left screen's tap row, in screen order (see special_key in keymap.c)
+enum special_key { SK_NONE, SK_ESC, SK_TAB, SK_SPC, SK_ENT, SK_BSPC, SK_DEL, SK_COUNT };
 
-// What the master sends to the other half. Layer, mods and caps are
+// What the master sends to the other half. Layer, mods, caps and RGB are
 // already synced by QMK; this is just the extra state that's ours.
 typedef struct {
     uint8_t special_key;
@@ -34,7 +34,7 @@ typedef struct {
 } oled_sync_t;
 
 static oled_sync_t sync_state;
-static uint32_t    special_timer;
+static uint32_t    special_timers[SK_COUNT]; // when each tap-row key was last pressed
 
 static void sync_slave_handler(uint8_t in_len, const void *in_data, uint8_t out_len, void *out_data) {
     if (in_len == sizeof(sync_state)) memcpy(&sync_state, in_data, sizeof(sync_state));
@@ -89,7 +89,7 @@ void oled_housekeeping_user(void) {
     static uint8_t specials_seen;
     if (sync_state.special_count != specials_seen) {
         specials_seen = sync_state.special_count;
-        special_timer = timer_read32();
+        if (sync_state.special_key < SK_COUNT) special_timers[sync_state.special_key] = timer_read32();
     }
 }
 
@@ -142,6 +142,12 @@ static int draw_str(int x, int page, const char *s, bool inverted) {
     return x;
 }
 
+// Like draw_str, but squeezes out the gap between letters when the text wouldn't fit across the screen otherwise.
+static void draw_str_fit(int x, int page, const char *s) {
+    int step = (int)strlen(s) * 6 > SCREEN_W - x ? 5 : 6;
+    for (; *s; s++, x += step) draw_char(x, page, (uint8_t)*s, false);
+}
+
 // Text in a box: inverted with a one-pixel margin when `on`, plain otherwise.
 static void draw_label(int x, int page, const char *s, bool on) {
     put_col(x, page, on ? 0xFF : 0);
@@ -171,11 +177,52 @@ static void draw_str2x(int x, int page, const char *s) {
 // ---------------------------------------------------------------------------
 // Left screen: status panel
 //
-//   NAV            QWERTY
-//   (2x size)        CAPS     <- or WORD while Caps Word is on
-//                   ⌫bspc     <- last special key, boxed for a moment after it's pressed
+//   COLEMAK           CAPS     <- the held layer, or the base layout when none is; CAPS or WORD while on
+//   (2x size)
+//   esc tab spc ent bsp del    <- boxed for a moment when tapped
 //   ⌘cmd  ⌥opt  ⌃ctl  ⇧sft     <- boxed while held
+//
+// For a moment after any RGB setting changes, the top two lines show the effect and its values instead.
 // ---------------------------------------------------------------------------
+
+// Draws the RGB effect and returns true while an RGB change is recent. Watching the settings rather than the keys
+// also catches the knob on ADJUST, and works on the half that isn't plugged in (QMK syncs the settings).
+static bool render_rgb_change(void) {
+    static uint8_t  last[6];
+    static bool     have_last, changed;
+    static uint32_t changed_at;
+    uint8_t now[6] = {rgb_matrix_is_enabled(), rgb_matrix_get_mode(), rgb_matrix_get_hue(),
+                      rgb_matrix_get_sat(),    rgb_matrix_get_val(),  rgb_matrix_get_speed()};
+    if (memcmp(now, last, sizeof(now)) != 0) {
+        if (have_last) { // not at startup, when the first settings arrive
+            changed    = true;
+            changed_at = timer_read32();
+        }
+        memcpy(last, now, sizeof(now));
+        have_last = true;
+    }
+    if (!changed || timer_elapsed32(changed_at) > 1500) return false;
+
+    if (!now[0]) {
+        draw_str(0, 0, "RGB OFF", false);
+        return true;
+    }
+    char name[24];
+    strncpy(name, rgb_matrix_get_mode_name(now[1]), sizeof(name) - 1);
+    name[sizeof(name) - 1] = 0;
+    for (char *c = name; *c; c++) {
+        if (*c == '_') *c = ' ';
+    }
+    draw_str_fit(0, 0, name);
+
+    static const char labels[][5] = {"H", " S", " V", " SPD"};
+    int x = 0;
+    for (uint8_t i = 0; i < 4; i++) {
+        x = draw_str(x, 1, labels[i], false);
+        x = draw_str(x, 1, get_u8_str(now[2 + i], ' '), false); // padded, so the numbers don't shift as they change
+    }
+    return true;
+}
 
 static const char *base_name(uint8_t layer) {
     switch (layer) {
@@ -186,38 +233,32 @@ static const char *base_name(uint8_t layer) {
 }
 
 static void render_status(void) {
-    const char *layer_name;
-    switch (get_highest_layer(layer_state & ~((layer_state_t)1 << _OPT_DH))) { // OPT_DH isn't a layer you choose
-        case _NAV:    layer_name = "NAV"; break;
-        case _SYM:
-        case _MSYM:   layer_name = "SYM"; break;
-        case _NUM:
-        case _MNUM:   layer_name = "NUM"; break;
-        case _ADJUST: layer_name = "ADJUST"; break;
-        default:      layer_name = "BASE"; break;
+    if (!render_rgb_change()) {
+        const char *name;
+        switch (get_highest_layer(layer_state & ~((layer_state_t)1 << _OPT_DH))) { // OPT_DH isn't a layer you choose
+            case _NAV:    name = "NAV"; break;
+            case _SYM:
+            case _MSYM:   name = "SYM"; break;
+            case _NUM:
+            case _MNUM:   name = "NUM"; break;
+            case _ADJUST: name = "ADJUST"; break;
+            default:      name = base_name(get_highest_layer(default_layer_state)); break;
+        }
+        draw_str2x(0, 0, name);
+
+        if (host_keyboard_led_state().caps_lock) {
+            draw_label(SCREEN_W - 4 * 6 - 2, 1, "CAPS", true);
+        } else if (sync_state.caps_word) {
+            draw_label(SCREEN_W - 4 * 6 - 2, 1, "WORD", true);
+        }
     }
-    draw_str2x(0, 0, layer_name);
 
-    const char *base = base_name(get_highest_layer(default_layer_state));
-    draw_str(SCREEN_W - (int)strlen(base) * 6, 0, base, false);
-
-    if (host_keyboard_led_state().caps_lock) {
-        draw_label(SCREEN_W - 4 * 6 - 2, 1, "CAPS", true);
-    } else if (sync_state.caps_word) {
-        draw_label(SCREEN_W - 4 * 6 - 2, 1, "WORD", true);
-    }
-
-    static const char special_labels[][7] = {
-        [SK_ESC]   = {G_ESC, 'e', 's', 'c', 0},
-        [SK_TAB]   = {G_TAB, 't', 'a', 'b', 0},
-        [SK_ENT]   = "enter",
-        [SK_BSPC]  = {G_BSPC, 'b', 's', 'p', 'c', 0},
-        [SK_DEL]   = {G_DEL, 'd', 'e', 'l', 0},
-        [SK_VOICE] = "voice",
+    static const char tap_labels[][4] = {
+        [SK_ESC] = "esc", [SK_TAB] = "tab", [SK_SPC] = "spc", [SK_ENT] = "ent", [SK_BSPC] = "bsp", [SK_DEL] = "del",
     };
-    if (sync_state.special_key != SK_NONE && timer_elapsed32(special_timer) < 800) {
-        const char *label = special_labels[sync_state.special_key];
-        draw_label(SCREEN_W - (int)strlen(label) * 6 - 2, 2, label, true);
+    for (uint8_t key = SK_ESC; key < SK_COUNT; key++) {
+        bool flashing = timer_elapsed32(special_timers[key]) < 150;
+        draw_label(1 + (key - SK_ESC) * 21, 2, tap_labels[key], flashing);
     }
 
     static const struct {

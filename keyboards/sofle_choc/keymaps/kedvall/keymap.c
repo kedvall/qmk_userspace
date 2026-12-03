@@ -297,7 +297,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 
 // Which special key (if any) a press types, for the left screen. Tap-hold keys only count when tapped.
 static uint8_t special_key(uint16_t keycode, keyrecord_t *record) {
-    if (keycode == VOICE) return SK_VOICE;
     if (IS_QK_MOD_TAP(keycode)) {
         if (!record->tap.count) return SK_NONE;
         keycode = QK_MOD_TAP_GET_TAP_KEYCODE(keycode);
@@ -308,6 +307,7 @@ static uint8_t special_key(uint16_t keycode, keyrecord_t *record) {
     switch (keycode) {
         case KC_ESC:  return SK_ESC;
         case KC_TAB:  return SK_TAB;
+        case KC_SPC:  return SK_SPC;
         case KC_ENT:  return SK_ENT;
         case KC_BSPC: return SK_BSPC;
         case KC_DEL:  return SK_DEL;
