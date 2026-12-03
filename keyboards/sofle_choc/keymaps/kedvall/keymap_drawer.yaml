@@ -61,7 +61,7 @@ parse_config:
     VOICE: Voice
     CHG_PRV: Prev
     CHG_NXT: Next
-    CW_TOGG: Caps Word
+    CAPS_TD: {t: Caps, h: 2× Lock}
     IDX_SFT: Index Shift
     QWERTY: Qwerty
     COLEMAK: Colemak

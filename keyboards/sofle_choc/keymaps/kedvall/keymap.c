@@ -56,6 +56,10 @@ enum custom_keycodes {
     IDX_SFT = QK_USER, // index-finger Shift on/off
 };
 
+// NAV's Caps key: tap for Caps Word, double-tap for Caps Lock (see caps_tap)
+enum tap_dances { TD_CAPS };
+#define CAPS_TD TD(TD_CAPS)
+
 #define QWERTY  PDF(_QWERTY)   // persistent default layer (saved to EEPROM)
 #define COLEMAK PDF(_COLEMAK)
 
@@ -158,14 +162,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * NAV - hold Space: arrows on the right hand's four home keys (Miryoku's placement: no reach to the inner column).
  * The left home row is plain Ctl/Opt/Cmd/Shift here, the first three in the same places as on the letters, so
  * Opt+arrow (word), Cmd+arrow (line) and Shift+arrow (select) are quick.
- * CapsWd: capitals until the next space/punctuation; - types _ meanwhile.
+ * Caps, in Miryoku's spot left of the arrows: tap for Caps Word (capitals until the next space or punctuation; - types
+ * _ meanwhile), double-tap for Caps Lock. A tap while Caps Lock is on turns it off.
  * F1-F10 run across the two halves, F11 and F12 sit at either end (Miryoku keeps them on a layer of their own).
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * | F11  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | F12  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Ctrl | Opt  | Cmd  | Shift|CapsWd|-------.    ,-------|      | Left | Down |  Up  | Right|      |
+ * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------| Caps | Left | Down |  Up  | Right|      |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
  * |Shift |      |      |ChgPrv|ChgNxt|      |-------|    |-------|      | Home | PgDn | PgUp | End  | Shift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
@@ -175,7 +180,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_NAV] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
     KC_F11,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F12,
-    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, CW_TOGG,                    XXXXXXX, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, XXXXXXX,
+    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     CAPS_TD, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, XXXXXXX,
     _______, XXXXXXX, XXXXXXX, CHG_PRV, CHG_NXT, XXXXXXX, _______,   _______, XXXXXXX, KC_HOME, KC_PGDN, KC_PGUP, KC_END,  _______,
                       _______, _______, _______, NAV_HLD, _______,   _______, _______, _______, _______, _______
 ),
@@ -246,6 +251,26 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                       _______, _______, MED_HLD, _______, _______,   _______, KC_MPLY, _______, _______, _______
 ),
+};
+
+// Acts on every tap rather than after the double-tap window, so Caps Word starts at once. The second tap swaps it for
+// Caps Lock; a single tap while Caps Lock is on turns that off instead.
+static void caps_tap(tap_dance_state_t *state, void *user_data) {
+    bool caps_lock = host_keyboard_led_state().caps_lock;
+    if (state->count == 1) {
+        if (caps_lock) {
+            tap_code(KC_CAPS);
+        } else {
+            caps_word_toggle();
+        }
+    } else if (state->count == 2 && !caps_lock) {
+        caps_word_off();
+        tap_code(KC_CAPS);
+    }
+}
+
+tap_dance_action_t tap_dance_actions[] = {
+    [TD_CAPS] = ACTION_TAP_DANCE_FN_ADVANCED(caps_tap, NULL, NULL),
 };
 
 // QMK keeps 4 bytes of EEPROM for the keymap's own settings. They start out zero, so index Shift starts out on.

@@ -360,7 +360,7 @@ static uint8_t cheat_glyph(uint16_t kc) {
         case RM_VALU:   return 'B'; // brightness
         case RM_VALD:   return 'b';
         case QK_BOOT:   return '!' | INV;
-        case CW_TOGG:   return 'W' | INV; // Caps Word
+        case CAPS_TD:   return 'W' | INV; // Caps Word, or Caps Lock on a double-tap
         case CHG_PRV:   return '<' | INV;
         case CHG_NXT:   return '>' | INV;
         case IDX_SFT:   return G_SFT | INV;

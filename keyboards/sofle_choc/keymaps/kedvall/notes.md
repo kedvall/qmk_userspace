@@ -21,7 +21,7 @@ On MEDIA, Shift + an RGB key runs it backwards.
 | Keys            | Does                                      |
 |-----------------|-------------------------------------------|
 | W + F           | Q (press together)                        |
-| NAV + G         | Caps Word                                 |
+| NAV + M (QWERTY H) | Caps Word; double-tap for Caps Lock    |
 | MEDIA + F       | index-finger Shift (T/N, QWERTY F/J) off/on, saved; on to start with |
 | Opt + letters   | type Colemak-DH, on the QWERTY base       |
 

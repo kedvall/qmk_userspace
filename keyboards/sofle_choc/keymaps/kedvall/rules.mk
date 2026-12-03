@@ -6,8 +6,9 @@ CONVERT_TO = rp2040_ce
 # Lets build.py send a half into its bootloader over USB, so flashing needs no RESET double-tap
 RAW_ENABLE = yes
 
-# NAV+G: capitals for one word
+# NAV's Caps key: tap for capitals for one word, double-tap for Caps Lock
 CAPS_WORD_ENABLE = yes
+TAP_DANCE_ENABLE = yes
 
 # W + E pressed together = Q (see keymap.c)
 COMBO_ENABLE = yes
