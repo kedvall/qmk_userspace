@@ -3,6 +3,8 @@
 draw_config:
   # Labels longer than this get a smaller font, so QWERTY / COLEMAK on MEDIA fit their keys
   shrink_wide_legends: 5
+  # Two layers per row: easier to scan on screen, and it fits one portrait page when printed
+  n_columns: 2
   # Layer names on keys get plain text, not keymap-drawer's underlined links
   style_layer_activators: false
   # The look of the old hand-made cheat sheet: semibold sans text, layer keys blue, modifiers green (the `type`s set

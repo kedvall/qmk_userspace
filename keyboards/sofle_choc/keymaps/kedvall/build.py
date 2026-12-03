@@ -10,7 +10,8 @@
     ./build.py --compiledb  also rewrite compile_commands.json for CLion (a clean build, so slower; only needed when
                             files, includes or rules.mk change)
 
-Labels and drawing settings for keymap.svg live in keymap_drawer.yaml.
+Labels and drawing settings for keymap.svg live in keymap_drawer.yaml. keymap.pdf is for printing: two A4 pages,
+without MEDIA.
 
 To flash, plug each half in with its own USB cable. Each half is sent into its bootloader over raw HID (see
 raw_hid_receive in keymap.c) and flashed in turn. A half running firmware from before that existed doesn't answer,
@@ -21,6 +22,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -29,9 +31,13 @@ import hid
 HERE = Path(__file__).resolve().parent
 USERSPACE = HERE.parents[3]
 UF2 = USERSPACE / 'sofle_choc_kedvall.uf2'
+CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'
 KEYMAP_DRAWER = ['uvx', '--from', 'keymap-drawer', 'keymap', '-c', str(HERE / 'keymap_drawer.yaml')]
 # Layers that only repeat others: QWERTY's Opt overlay (the Colemak-DH letters) and TAP (QWERTY without holds)
 HIDDEN = {'OPT_DH', 'TAP'}
+# keymap.pdf's pages, four layers each in one column, the biggest the keys get on a portrait A4 sheet. MEDIA is left
+# off to keep it to two pages; keymap.svg has it.
+PRINT_PAGES = [['QWERTY', 'COLEMAK', 'NAV', 'NUM'], ['SYM', 'FUN', 'MOUSE', 'BUTTON']]
 # keyboard.json's USB IDs, and QMK's raw HID interface
 VID, PID = 0x424C, 0x5343
 RAW_USAGE_PAGE = 0xFF60
@@ -64,11 +70,40 @@ def draw_keymap():
         input=keymap_json, capture_output=True, text=True, check=True,
     ).stdout
     shown = [name for name in names if name not in HIDDEN]
-    svg = subprocess.run(
-        [*KEYMAP_DRAWER, 'draw', '-', '-s', *shown], input=keymap_yaml, capture_output=True, text=True, check=True,
-    ).stdout
+    svg = draw(keymap_yaml, shown)
     (HERE / 'keymap.svg').write_text(svg)
     print(f'keymap.svg: {len(shown)} layers')
+    # A draw_config in the keymap YAML overrides keymap_drawer.yaml's
+    one_column = keymap_yaml + '\ndraw_config:\n  n_columns: 1\n'
+    print_pdf([draw(one_column, layers) for layers in PRINT_PAGES])
+
+
+def draw(keymap_yaml, layers):
+    return subprocess.run(
+        [*KEYMAP_DRAWER, 'draw', '-', '-s', *layers], input=keymap_yaml, capture_output=True, text=True, check=True,
+    ).stdout
+
+
+def print_pdf(svgs):
+    # Browsers print an SVG at its own size, so it runs off the page. This wraps each one in a page that scales it to
+    # fit one sheet.
+    with tempfile.TemporaryDirectory() as tmp:
+        images = ''
+        for n, svg in enumerate(svgs):
+            (Path(tmp) / f'page{n}.svg').write_text(svg)
+            images += f'<img src="page{n}.svg">'
+        page = Path(tmp) / 'keymap.html'
+        page.write_text(
+            '<style>@page { size: A4 portrait; margin: 0.25in } body { margin: 0 }'
+            ' img { display: block; width: 100%; height: 100vh; object-fit: contain; break-after: page }</style>'
+            + images
+        )
+        subprocess.run(
+            [CHROME, '--headless', '--no-pdf-header-footer', '--allow-file-access-from-files',
+             f'--print-to-pdf={HERE / "keymap.pdf"}', page.as_uri()],
+            capture_output=True, check=True,
+        )
+    print(f'keymap.pdf: {len(svgs)} pages')
 
 
 def running_halves():

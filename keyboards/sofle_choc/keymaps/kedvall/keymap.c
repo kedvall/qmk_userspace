@@ -16,12 +16,12 @@ enum layers {
     _COLEMAK, // would point at another layer
     _TAP,     // plain QWERTY, no hold actions (Miryoku's Tap); reset or replug to leave it
     _OPT_DH,  // QWERTY only, while Opt is held: letters send Colemak-DH (see post_process_record_user)
-    _NAV,
-    _MOUSE,
-    _MEDIA,
+    _NAV,     // the held layers, in keymap.svg's order (build.py pairs these names with the keymaps below by position)
     _NUM,
     _SYM,
     _FUN,
+    _MEDIA,
+    _MOUSE,
     _BUTTON,
 };
 
@@ -192,51 +192,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, XXXXXXX, NAV_HLD, XXXXXXX,   KC_ENT,  KC_BSPC, KC_DEL,  XXXXXXX, XXXXXXX
 ),
 /*
- * MOUSE - hold Tab: the pointer on the right hand's home keys, the scroll wheel below, buttons on the right thumbs
- * (right, left, middle click), clipboard above.
- * ,-----------------------------------------.                    ,-----------------------------------------.
- * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Boot | Tap  |QWERTY|COLMAK|      |                    | Redo | Paste| Copy | Cut  | Undo |      |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------|      | Ms ← | Ms ↓ | Ms ↑ | Ms → |      |
- * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |      |      |      |LkSYM |LkMOUS|      |-------|    |-------|      | Wh ← | Wh ↓ | Wh ↑ | Wh → |      |
- * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      |      |      | / held /       \RClick\  |LClick|MClick|      |      |
- *            `----------------------------------'           '------''---------------------------'
- */
-[_MOUSE] = LAYOUT(
-    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, DT_BOOT, DT_TAP,  DT_EXTR, DT_BASE, XXXXXXX,                     U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,   _______,
-    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     XXXXXXX, MS_LEFT, MS_DOWN, MS_UP,   MS_RGHT, _______,
-    _______, XXXXXXX, XXXXXXX, DT_SYM,  DT_MOUS, XXXXXXX, _______,   _______, XXXXXXX, MS_WHLL, MS_WHLD, MS_WHLU, MS_WHLR, _______,
-                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, MOU_HLD,   MS_BTN2, MS_BTN1, MS_BTN3, XXXXXXX, XXXXXXX
-),
-/*
- * MEDIA - hold Esc: RGB on top, volume and tracks on the home row, Stop/Play/Mute on the right thumbs. Shift + an
- * RGB key runs it backwards. Prev/Next are the macOS media keys: tap to skip, hold to seek (the other kind seeks in
- * Spotify on local files).
- * ,-----------------------------------------.                    ,-----------------------------------------.
- * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Boot | Tap  |QWERTY|COLMAK|      |                    |RGBTog|Effect| Hue+ | Sat+ | Bri+ |      |
- * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------|      | Prev | Vol- | Vol+ | Next |      |
- * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |      |      |      |LkFUN |LkMED |      |-------|    |-------|      |      |      |      |      |      |
- * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      | held |      | /       /       \ Stop \  | Play | Mute |      |      |
- *            `----------------------------------'           '------''---------------------------'
- */
-[_MEDIA] = LAYOUT(
-    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, DT_BOOT, DT_TAP,  DT_EXTR, DT_BASE, XXXXXXX,                     RM_TOGG, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, _______,
-    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     XXXXXXX, KC_MRWD, KC_VOLD, KC_VOLU, KC_MFFD, _______,
-    _______, XXXXXXX, XXXXXXX, DT_FUN,  DT_MED,  XXXXXXX, _______,   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
-                      XXXXXXX, XXXXXXX, MED_HLD, XXXXXXX, XXXXXXX,   KC_MSTP, KC_MPLY, KC_MUTE, XXXXXXX, XXXXXXX
-),
-/*
  * NUM - hold Bspc. A numpad for the left hand, with . 0 - on the left thumbs.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
@@ -300,6 +255,51 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     _______, KC_F11,  KC_F4,   KC_F5,   KC_F6,   KC_SCRL,                     XXXXXXX, KC_RSFT, KC_RCMD, KC_ROPT, KC_RCTL, _______,
     _______, KC_F10,  KC_F1,   KC_F2,   KC_F3,   KC_PAUS, _______,   _______, XXXXXXX, DT_FUN,  DT_MED,  XXXXXXX, XXXXXXX, _______,
                       XXXXXXX, XXXXXXX, KC_APP,  KC_SPC,  KC_TAB,    XXXXXXX, XXXXXXX, FUN_HLD, XXXXXXX, XXXXXXX
+),
+/*
+ * MEDIA - hold Esc: RGB on top, volume and tracks on the home row, Stop/Play/Mute on the right thumbs. Shift + an
+ * RGB key runs it backwards. Prev/Next are the macOS media keys: tap to skip, hold to seek (the other kind seeks in
+ * Spotify on local files).
+ * ,-----------------------------------------.                    ,-----------------------------------------.
+ * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
+ * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
+ * |      | Boot | Tap  |QWERTY|COLMAK|      |                    |RGBTog|Effect| Hue+ | Sat+ | Bri+ |      |
+ * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
+ * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------|      | Prev | Vol- | Vol+ | Next |      |
+ * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
+ * |      |      |      |LkFUN |LkMED |      |-------|    |-------|      |      |      |      |      |      |
+ * `-----------------------------------------/       /     \      \-----------------------------------------'
+ *            |      |      | held |      | /       /       \ Stop \  | Play | Mute |      |      |
+ *            `----------------------------------'           '------''---------------------------'
+ */
+[_MEDIA] = LAYOUT(
+    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    _______, DT_BOOT, DT_TAP,  DT_EXTR, DT_BASE, XXXXXXX,                     RM_TOGG, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, _______,
+    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     XXXXXXX, KC_MRWD, KC_VOLD, KC_VOLU, KC_MFFD, _______,
+    _______, XXXXXXX, XXXXXXX, DT_FUN,  DT_MED,  XXXXXXX, _______,   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+                      XXXXXXX, XXXXXXX, MED_HLD, XXXXXXX, XXXXXXX,   KC_MSTP, KC_MPLY, KC_MUTE, XXXXXXX, XXXXXXX
+),
+/*
+ * MOUSE - hold Tab: the pointer on the right hand's home keys, the scroll wheel below, buttons on the right thumbs
+ * (right, left, middle click), clipboard above.
+ * ,-----------------------------------------.                    ,-----------------------------------------.
+ * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
+ * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
+ * |      | Boot | Tap  |QWERTY|COLMAK|      |                    | Redo | Paste| Copy | Cut  | Undo |      |
+ * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
+ * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------|      | Ms ← | Ms ↓ | Ms ↑ | Ms → |      |
+ * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
+ * |      |      |      |LkSYM |LkMOUS|      |-------|    |-------|      | Wh ← | Wh ↓ | Wh ↑ | Wh → |      |
+ * `-----------------------------------------/       /     \      \-----------------------------------------'
+ *            |      |      |      |      | / held /       \RClick\  |LClick|MClick|      |      |
+ *            `----------------------------------'           '------''---------------------------'
+ */
+[_MOUSE] = LAYOUT(
+    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    _______, DT_BOOT, DT_TAP,  DT_EXTR, DT_BASE, XXXXXXX,                     U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,   _______,
+    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     XXXXXXX, MS_LEFT, MS_DOWN, MS_UP,   MS_RGHT, _______,
+    _______, XXXXXXX, XXXXXXX, DT_SYM,  DT_MOUS, XXXXXXX, _______,   _______, XXXXXXX, MS_WHLL, MS_WHLD, MS_WHLU, MS_WHLR, _______,
+                      XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, MOU_HLD,   MS_BTN2, MS_BTN1, MS_BTN3, XXXXXXX, XXXXXXX
 ),
 /*
  * BUTTON - hold Z or / (the bottom-row pinkies): clipboard on both hands' top and bottom rows, plain modifiers on the
@@ -441,11 +441,11 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [_TAP]     = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
     [_OPT_DH]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_NAV]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(KC_MRWD, KC_MFFD) },
-    [_MOUSE]   = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
-    [_MEDIA]   = { ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(RM_SPDD, RM_SPDU) },
     [_NUM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_SYM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_FUN]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
+    [_MEDIA]   = { ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(RM_SPDD, RM_SPDU) },
+    [_MOUSE]   = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_BUTTON]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
 };
 #endif
