@@ -147,7 +147,7 @@ mnemonics on dialog buttons.
 | Shift + Cmd + K         | Push window                                                              |
 | Shift + Cmd + B †       | compare this file with a branch                                          |
 | Shift + Cmd + D †       | compare this file with another file (Cmd + D on two files in Project)    |
-| NAV + Z / X †           | previous / next change: in the file, or in a diff                        |
+| NAV + Y / U †           | previous / next change (the keys above ↑ / ↓): in the file, or in a diff |
 | Opt + Cmd + Z           | undo the change on these lines                                           |
 | Ctrl + V                | VCS menu: history, blame, branches...                                    |
 | Ctrl + Cmd + W †        | close the project                                                        |

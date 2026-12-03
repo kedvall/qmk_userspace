@@ -222,27 +222,27 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, KC_DOT,  KC_0,    KC_MINS,   XXXXXXX, NUM_HLD, XXXXXXX, XXXXXXX, XXXXXXX
 ),
 /*
- * NAV - hold Space: arrows on the right hand's four home keys, line and page movement below, clipboard above, Caps
- * left of the arrows (tap for Caps Word, double-tap for Caps Lock; a tap while Caps Lock is on turns it off). The
- * right thumbs keep Enter, Bspc and Del. On the left: Miryoku's extras (see the top of the file), plus JetBrains'
- * previous/next change.
+ * NAV - hold Space: arrows on the right hand's four home keys, line and page movement below, Caps left of the arrows
+ * (tap for Caps Word, double-tap for Caps Lock; a tap while Caps Lock is on turns it off). Above: Copy, Paste, Undo
+ * (Shift + Undo is Redo), and JetBrains' next/previous change over ↓/↑. The right thumbs keep Enter, Bspc and Del. On
+ * the left: Miryoku's extras (see the top of the file).
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Boot | Tap  |QWERTY|COLMAK|      |                    | Redo | Paste| Copy | Cut  | Undo |      |
+ * |      | Boot | Tap  |QWERTY|COLMAK|      |                    | Copy | Paste|ChgNxt|ChgPrv| Undo |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------| Caps | Left | Down |  Up  | Right|      |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |      |ChgPrv|ChgNxt|LkNUM |LkNAV |      |-------|    |-------|Insert| Home | PgDn | PgUp | End  |      |
+ * |      |      |      |LkNUM |LkNAV |      |-------|    |-------|Insert| Home | PgDn | PgUp | End  |      |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *            |      |      |      | held | /       /       \Enter \  | Bspc | Del  |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_NAV] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, DT_BOOT, DT_TAP,  DT_EXTR, DT_BASE, XXXXXXX,                     U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,   _______,
+    _______, DT_BOOT, DT_TAP,  DT_EXTR, DT_BASE, XXXXXXX,                     U_CPY,   U_PST,   CHG_NXT, CHG_PRV, U_UND,   _______,
     _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     CAPS_TD, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, _______,
-    _______, CHG_PRV, CHG_NXT, DT_NUM,  DT_NAV,  XXXXXXX, _______,   _______, KC_INS,  KC_HOME, KC_PGDN, KC_PGUP, KC_END,  _______,
+    _______, XXXXXXX, XXXXXXX, DT_NUM,  DT_NAV,  XXXXXXX, _______,   _______, KC_INS,  KC_HOME, KC_PGDN, KC_PGUP, KC_END,  _______,
                       XXXXXXX, XXXXXXX, XXXXXXX, NAV_HLD, XXXXXXX,   KC_ENT,  KC_BSPC, KC_DEL,  XXXXXXX, XXXXXXX
 ),
 /*
