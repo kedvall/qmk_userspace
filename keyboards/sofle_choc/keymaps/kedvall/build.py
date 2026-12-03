@@ -38,7 +38,7 @@ KEYMAP_DRAWER = ['uvx', '--from', 'keymap-drawer', 'keymap', '-c', str(HERE / 'k
 HIDDEN = {'OPT_DH', 'TAP'}
 # keymap.pdf's pages, four layers each in one column, the biggest the keys get on a portrait A4 sheet. MEDIA is left
 # off to keep it to two pages; keymap.svg has it.
-PRINT_PAGES = [['QWERTY', 'COLEMAK', 'NAV', 'NUM'], ['SYM', 'FUN', 'MOUSE', 'BUTTON']]
+PRINT_PAGES = [['QWERTY', 'COLEMAK', 'SYM', 'NUM'], ['NAV', 'FUN', 'MOUSE', 'BUTTON']]
 # keyboard.json's USB IDs, and QMK's raw HID interface
 VID, PID = 0x424C, 0x5343
 RAW_USAGE_PAGE = 0xFF60

@@ -16,9 +16,9 @@ enum layers {
     _COLEMAK, // would point at another layer
     _TAP,     // plain QWERTY, no hold actions (Miryoku's Tap); reset or replug to leave it
     _OPT_DH,  // QWERTY only, while Opt is held: letters send Colemak-DH (see post_process_record_user)
-    _NAV,     // the held layers, in keymap.svg's order (build.py pairs these names with the keymaps below by position)
+    _SYM,     // the held layers, in keymap.svg's order (build.py pairs these names with the keymaps below by position)
     _NUM,
-    _SYM,
+    _NAV,
     _FUN,
     _MEDIA,
     _MOUSE,
@@ -173,28 +173,26 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
- * NAV - hold Space: arrows on the right hand's four home keys, line and page movement below, clipboard above, Caps
- * left of the arrows (tap for Caps Word, double-tap for Caps Lock; a tap while Caps Lock is on turns it off). The
- * right thumbs keep Enter, Bspc and Del. On the left: Miryoku's extras (see the top of the file), plus JetBrains'
- * previous/next change.
+ * SYM - hold Enter. Every key is the one in the same place on NUM with Shift held, except the ( ) thumbs. Ctrl-B
+ * (herdr) is the right pinky held + B.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Boot | Tap  |QWERTY|COLMAK|      |                    | Redo | Paste| Copy | Cut  | Undo |      |
+ * |      |   {  |   &  |   *  |   (  |   }  |                    |      |COLMAK|QWERTY| Tap  | Boot |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------| Caps | Left | Down |  Up  | Right|      |
+ * |      |   :  |   $  |   %  |   ^  |   +  |-------.    ,-------|      | Shift| Cmd  | Opt  | Ctrl |      |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |      |ChgPrv|ChgNxt|LkNUM |LkNAV |      |-------|    |-------|Insert| Home | PgDn | PgUp | End  |      |
+ * |      |   ~  |   !  |   @  |   #  |   |  |-------|    |-------|      |LkSYM |LkMOUS|      |      |      |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      |      | held | /       /       \Enter \  | Bspc | Del  |      |      |
+ *            |      |      |   (  |   )  | /  _   /       \ held \  |      |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
-[_NAV] = LAYOUT(
+[_SYM] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, DT_BOOT, DT_TAP,  DT_EXTR, DT_BASE, XXXXXXX,                     U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,   _______,
-    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     CAPS_TD, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, _______,
-    _______, CHG_PRV, CHG_NXT, DT_NUM,  DT_NAV,  XXXXXXX, _______,   _______, KC_INS,  KC_HOME, KC_PGDN, KC_PGUP, KC_END,  _______,
-                      XXXXXXX, XXXXXXX, XXXXXXX, NAV_HLD, XXXXXXX,   KC_ENT,  KC_BSPC, KC_DEL,  XXXXXXX, XXXXXXX
+    _______, KC_LCBR, KC_AMPR, KC_ASTR, KC_LPRN, KC_RCBR,                     XXXXXXX, DT_BASE, DT_EXTR, DT_TAP,  DT_BOOT, _______,
+    _______, KC_COLN, KC_DLR,  KC_PERC, KC_CIRC, KC_PLUS,                     XXXXXXX, KC_RSFT, KC_RCMD, KC_ROPT, KC_RCTL, _______,
+    _______, KC_TILD, KC_EXLM, KC_AT,   KC_HASH, KC_PIPE, _______,   _______, XXXXXXX, DT_SYM,  DT_MOUS, XXXXXXX, XXXXXXX, _______,
+                      XXXXXXX, XXXXXXX, KC_LPRN, KC_RPRN, KC_UNDS,   SYM_HLD, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
 ),
 /*
  * NUM - hold Bspc. A numpad for the left hand, with . 0 - on the left thumbs.
@@ -218,26 +216,28 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, KC_DOT,  KC_0,    KC_MINS,   XXXXXXX, NUM_HLD, XXXXXXX, XXXXXXX, XXXXXXX
 ),
 /*
- * SYM - hold Enter. Every key is the one in the same place on NUM with Shift held, except the ( ) thumbs. Ctrl-B
- * (herdr) is the right pinky held + B.
+ * NAV - hold Space: arrows on the right hand's four home keys, line and page movement below, clipboard above, Caps
+ * left of the arrows (tap for Caps Word, double-tap for Caps Lock; a tap while Caps Lock is on turns it off). The
+ * right thumbs keep Enter, Bspc and Del. On the left: Miryoku's extras (see the top of the file), plus JetBrains'
+ * previous/next change.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      |   {  |   &  |   *  |   (  |   }  |                    |      |COLMAK|QWERTY| Tap  | Boot |      |
+ * |      | Boot | Tap  |QWERTY|COLMAK|      |                    | Redo | Paste| Copy | Cut  | Undo |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      |   :  |   $  |   %  |   ^  |   +  |-------.    ,-------|      | Shift| Cmd  | Opt  | Ctrl |      |
+ * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------| Caps | Left | Down |  Up  | Right|      |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
- * |      |   ~  |   !  |   @  |   #  |   |  |-------|    |-------|      |LkSYM |LkMOUS|      |      |      |
+ * |      |ChgPrv|ChgNxt|LkNUM |LkNAV |      |-------|    |-------|Insert| Home | PgDn | PgUp | End  |      |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      |   (  |   )  | /  _   /       \ held \  |      |      |      |      |
+ *            |      |      |      | held | /       /       \Enter \  | Bspc | Del  |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
-[_SYM] = LAYOUT(
+[_NAV] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, KC_LCBR, KC_AMPR, KC_ASTR, KC_LPRN, KC_RCBR,                     XXXXXXX, DT_BASE, DT_EXTR, DT_TAP,  DT_BOOT, _______,
-    _______, KC_COLN, KC_DLR,  KC_PERC, KC_CIRC, KC_PLUS,                     XXXXXXX, KC_RSFT, KC_RCMD, KC_ROPT, KC_RCTL, _______,
-    _______, KC_TILD, KC_EXLM, KC_AT,   KC_HASH, KC_PIPE, _______,   _______, XXXXXXX, DT_SYM,  DT_MOUS, XXXXXXX, XXXXXXX, _______,
-                      XXXXXXX, XXXXXXX, KC_LPRN, KC_RPRN, KC_UNDS,   SYM_HLD, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
+    _______, DT_BOOT, DT_TAP,  DT_EXTR, DT_BASE, XXXXXXX,                     U_RDO,   U_PST,   U_CPY,   U_CUT,   U_UND,   _______,
+    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     CAPS_TD, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, _______,
+    _______, CHG_PRV, CHG_NXT, DT_NUM,  DT_NAV,  XXXXXXX, _______,   _______, KC_INS,  KC_HOME, KC_PGDN, KC_PGUP, KC_END,  _______,
+                      XXXXXXX, XXXXXXX, XXXXXXX, NAV_HLD, XXXXXXX,   KC_ENT,  KC_BSPC, KC_DEL,  XXXXXXX, XXXXXXX
 ),
 /*
  * FUN - hold Del. F-keys for the left hand, laid out like NUM's numpad (F10-F12 where NUM has ` ; [), with Print
@@ -453,9 +453,9 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [_COLEMAK] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
     [_TAP]     = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
     [_OPT_DH]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
-    [_NAV]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(KC_MRWD, KC_MFFD) },
-    [_NUM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_SYM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
+    [_NUM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
+    [_NAV]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(KC_MRWD, KC_MFFD) },
     [_FUN]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_MEDIA]   = { ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(RM_SPDD, RM_SPDU) },
     [_MOUSE]   = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },

@@ -522,7 +522,7 @@ static void render_cheat(uint8_t layer, bool base) {
 
 static void render_right(void) {
     uint8_t layer = current_layer();
-    if (layer >= _NAV) {
+    if (layer > _OPT_DH) { // a held (or locked) layer: they all come after the bases and OPT_DH
         render_cheat(layer, false);
     } else {
         render_cheat(get_highest_layer(default_layer_state), true);
