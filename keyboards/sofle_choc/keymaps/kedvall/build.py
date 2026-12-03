@@ -3,9 +3,9 @@
 # requires-python = ">=3.11"
 # dependencies = ["hidapi"]
 # ///
-"""Builds the Sofle firmware, redraws keymap.svg and flashes both halves.
+"""Builds the Sofle firmware, redraws keymap.svg and flashes it.
 
-    ./build.py              build, redraw keymap.svg, flash both halves
+    ./build.py              build, redraw keymap.svg, flash the plugged-in half (and optionally the other)
     ./build.py --no-flash   build and redraw only
     ./build.py --compiledb  also rewrite compile_commands.json for CLion (a clean build, so slower; only needed when
                             files, includes or rules.mk change)
@@ -13,16 +13,17 @@
 Labels and drawing settings for keymap.svg live in keymap_drawer.yaml. keymap.pdf is for printing: two A4 pages,
 without MEDIA.
 
-To flash, plug each half in with its own USB cable. Each half is sent into its bootloader over raw HID (see
-raw_hid_receive in keymap.c) and flashed in turn. A half running firmware from before that existed doesn't answer,
-so it's asked for with a RESET double-tap instead. Afterwards, unplug one cable: with both in, each half counts as the
-one plugged into the computer and they don't work as a pair.
+Flashing: every half plugged in over USB is sent into its bootloader over raw HID (see raw_hid_receive in keymap.c)
+and flashed. Most changes only need the plugged-in half, since the other one just reports its keys. To flash the other
+half too, plug it in and double-tap its RESET when asked. With both cables in, unplug one afterwards: each half then
+counts as the one plugged into the computer, and they don't work as a pair.
 """
 import json
 import re
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from pathlib import Path
 
@@ -41,6 +42,8 @@ PRINT_PAGES = [['QWERTY', 'COLEMAK', 'NAV', 'NUM'], ['SYM', 'FUN', 'MOUSE', 'BUT
 # keyboard.json's USB IDs, and QMK's raw HID interface
 VID, PID = 0x424C, 0x5343
 RAW_USAGE_PAGE = 0xFF60
+# How long to wait for a second half in its bootloader after the first is done: time to plug it in and double-tap RESET
+SECOND_HALF_WAIT = 10
 
 
 def build(compiledb):
@@ -103,6 +106,10 @@ def print_pdf(svgs):
              f'--print-to-pdf={HERE / "keymap.pdf"}', page.as_uri()],
             capture_output=True, check=True,
         )
+    # Chrome stamps the time into the PDF, which would make it change on every build. A fixed date of the same length
+    # keeps the file's internal offsets valid.
+    pdf = HERE / 'keymap.pdf'
+    pdf.write_bytes(re.sub(rb'\(D:\d{14}', b'(D:20000101000000', pdf.read_bytes()))
     print(f'keymap.pdf: {len(svgs)} pages')
 
 
@@ -112,45 +119,68 @@ def running_halves():
 
 
 def send_to_bootloader(path):
-    device = hid.device()
-    device.open_path(path)
-    try:
-        device.write(b'\x00BOOT' + bytes(28))  # report ID 0, then the 32-byte raw HID report
-    except OSError:
-        pass  # it can drop off USB before the write returns
-    finally:
-        device.close()
+    def send():
+        device = hid.device()
+        device.open_path(path)
+        try:
+            device.write(b'\x00BOOT' + bytes(28))  # report ID 0, then the 32-byte raw HID report
+        except OSError:
+            pass
+        finally:
+            device.close()
+
+    # The half drops off USB as it reboots, and the write or close can then block for good. Give it a second, then
+    # carry on either way: the half has rebooted by then.
+    thread = threading.Thread(target=send, daemon=True)
+    thread.start()
+    thread.join(1)
 
 
 def in_bootloader():
-    return subprocess.run(['picotool', 'info'], capture_output=True).returncode == 0
+    # picotool can hang while a half is still appearing on USB, so each check gets a few seconds at most
+    try:
+        return subprocess.run(['picotool', 'info'], capture_output=True, timeout=5).returncode == 0
+    except subprocess.TimeoutExpired:
+        return False
 
 
-def wait_for(condition, what, timeout=30):
+def wait_for(condition, timeout):
     deadline = time.monotonic() + timeout
     while not condition():
         if time.monotonic() > deadline:
-            raise SystemExit(f'Gave up waiting for {what}')
+            return False
         time.sleep(0.5)
+    return True
 
 
-def flash_one(label, path=None):
-    if path:
-        print(f'{label}: sending it to its bootloader')
-        send_to_bootloader(path)
-    else:
-        print(f'{label}: double-tap RESET on the half to flash')
-    wait_for(in_bootloader, f'{label} in its bootloader', timeout=30 if path else 300)
-    subprocess.run(['picotool', 'load', '-x', str(UF2)], check=True)
-    wait_for(lambda: not in_bootloader(), f'{label} to restart')
+def load(label):
+    subprocess.run(['picotool', 'load', '-x', str(UF2)], check=True, timeout=60)
+    if not wait_for(lambda: not in_bootloader(), 30):
+        raise SystemExit(f'{label} didn\'t restart after flashing')
+    print(f'{label}: flashed')
 
 
 def flash():
+    # Usually only the plugged-in half needs flashing: the other one just reports its keys. So flash every half that
+    # answers over USB, then give a few seconds for another half to turn up in its bootloader (plug it in and
+    # double-tap RESET) before finishing.
     halves = running_halves()
-    print(f'{len(halves)} half/halves answering over USB')
-    for n in range(2):
-        flash_one(f'Half {n + 1}', halves[n] if n < len(halves) else None)
-        time.sleep(2)  # let the flashed half come back up before the next one
+    for n, path in enumerate(halves, 1):
+        print(f'Half {n}: sending it to its bootloader')
+        send_to_bootloader(path)
+        if not wait_for(in_bootloader, 15):
+            raise SystemExit(f'Half {n} didn\'t show up in its bootloader')
+        load(f'Half {n}')
+    if not halves:
+        print('No half answering over USB: double-tap RESET on the half to flash')
+        if not wait_for(in_bootloader, 60):
+            raise SystemExit('No half showed up in its bootloader')
+        load('Half 1')
+    print(f'To flash the other half too: plug it in and double-tap its RESET within {SECOND_HALF_WAIT} s')
+    if wait_for(in_bootloader, SECOND_HALF_WAIT):
+        load('Other half')
+    else:
+        print('Done')
 
 
 def main():
