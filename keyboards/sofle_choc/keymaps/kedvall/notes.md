@@ -9,9 +9,9 @@ The key diagrams are in [keymap.svg](keymap.svg); run `./build_cheatsheets.py` a
 | NAV    | hold right inner thumb             | hold Space |
 | SYM    | hold left middle thumb             | hold Enter |
 | NUM    | hold left inner thumb              | hold Bspc  |
-| ADJUST | hold both inner thumbs (NUM + NAV) | hold Esc   |
+| MEDIA  | hold both inner thumbs (NUM + NAV) | hold Esc   |
 
-On ADJUST, Shift + an RGB key runs it backwards.
+On MEDIA, Shift + an RGB key runs it backwards.
 
 ## Keyboard
 

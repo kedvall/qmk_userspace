@@ -3,7 +3,7 @@
 //
 // Starting point: the Sofle Choc build-guide default layout (macOS flavour),
 // plus a Colemak-DH base layer. The right thumb moves, the left thumbs type: red layer = NAV (right inner thumb),
-// blue layer = SYM (left middle thumb), NUM = numpad (left inner thumb), hold NUM + NAV = ADJUST.
+// blue layer = SYM (left middle thumb), NUM = numpad (left inner thumb), hold NUM + NAV = MEDIA.
 //
 // One place for everything: Ctrl/Opt/Cmd are on the home row (hold the key), Shift is the outer pinky key, and the
 // thumbs only hold layers or type Tab/Enter/Space/Voice. Hold a modifier on the hand opposite the key it goes with.
@@ -19,7 +19,7 @@ enum layers {
     _NUM,
     _MSYM,    // Miryoku's SYM and NUM, on the left hand
     _MNUM,
-    _ADJUST,  // NUM + NAV held together (Esc thumb on MIRYOKU)
+    _MEDIA,   // NUM + NAV held together (Esc thumb on MIRYOKU)
 };
 
 // Layer keys are plain holds: no tap action, so nothing waits to see whether they were tapped.
@@ -30,7 +30,7 @@ enum layers {
 // MIRYOKU's thumbs tap for a key and hold for a layer. Flow Tap (config.h) makes Space a plain Space mid-typing,
 // so it doesn't wait for the key to come up. Enter and Bspc don't get that: a symbol or digit right after a letter
 // still needs the hold.
-#define ESC_ADJ LT(_ADJUST, KC_ESC)
+#define ESC_MED LT(_MEDIA, KC_ESC)
 #define SPC_NAV LT(_NAV, KC_SPC)
 #define ENT_SYM LT(_MSYM, KC_ENT)
 #define BSP_NUM LT(_MNUM, KC_BSPC)
@@ -131,7 +131,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |Shift |   Z  |   X  |   C  |   D  |   V  |-------|    |-------|   K  |   H  |   ,  |   .  |   /  |Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
  *            |      |      | Esc  |Space | / Tab  /       \Enter \  | Bspc | Del  |      |      |
- *            |      |      |ADJUST| NAV  |/      /         \ SYM  \ | NUM  |      |      |      |
+ *            |      |      |MEDIA | NAV  |/      /         \ SYM  \ | NUM  |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
 [_MIRYOKU] = LAYOUT(
@@ -139,7 +139,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     VOICE,   KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, KC_BSPC,
     KC_ESC,  CTL_A,   OPT_R,   CMD_S,   KC_T,    KC_G,                        KC_M,    KC_N,    CMD_E,   OPT_I,   CTL_O,   KC_QUOT,
     KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_D,    KC_V,    KC_MUTE,   KC_MPLY, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
-                      XXXXXXX, XXXXXXX, ESC_ADJ, SPC_NAV, KC_TAB,    ENT_SYM, BSP_NUM, KC_DEL,  XXXXXXX, XXXXXXX
+                      XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, KC_TAB,    ENT_SYM, BSP_NUM, KC_DEL,  XXXXXXX, XXXXXXX
 ),
 /*
  * OPT_DH - on the QWERTY base, holding Opt (without Cmd) turns the letters into Colemak-DH. AeroSpace and herdr
@@ -204,7 +204,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 ),
 /*
  * NUM - hold left inner thumb; a numpad for the right hand, with 0 and . on the Space and Enter thumbs (IP addresses
- * stay on one hand). NAV's thumb is left through so NUM + NAV reaches ADJUST. The left home row is plain
+ * stay on one hand). NAV's thumb is left through so NUM + NAV reaches MEDIA. The left home row is plain
  * Ctl/Opt/Cmd/Shift, as on NAV.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
@@ -270,7 +270,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       _______, _______, KC_DOT,  KC_0,    KC_MINS,   _______, _______, _______, _______, _______
 ),
 /*
- * ADJUST - hold both inner thumbs (NUM + NAV), or the Esc thumb on MIRYOKU. Laid out like Miryoku's MEDIA layer:
+ * MEDIA - hold both inner thumbs (NUM + NAV), or the Esc thumb on MIRYOKU. Laid out like Miryoku's MEDIA layer:
  * the three layouts sit where it has Tap/Extra/Base (its own layout switches), the left home row is plain
  * Ctl/Opt/Cmd/Shift as on NAV and NUM, and Shift + an RGB key runs it backwards. Prev/Next are the macOS media keys:
  * tap to skip, hold to seek (the other kind seeks in Spotify on local files).
@@ -286,7 +286,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *            |      |      |      |      | /       /       \      \  | Play |      |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
-[_ADJUST] = LAYOUT(
+[_MEDIA] = LAYOUT(
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
     XXXXXXX, QK_BOOT, XXXXXXX, QWERTY,  COLEMAK, MIRYOKU,                     RM_TOGG, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, XXXXXXX,
     XXXXXXX, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     XXXXXXX, KC_MRWD, KC_VOLD, KC_VOLU, KC_MFFD, XXXXXXX,
@@ -349,11 +349,11 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
               '*', '*', '*', '*', '*',      '*', '*', '*', '*', '*'
 );
 
-// Holding both inner thumbs (NUM and NAV) turns on ADJUST. Not on MIRYOKU: its Esc thumb holds ADJUST directly, and
+// Holding both inner thumbs (NUM and NAV) turns on MEDIA. Not on MIRYOKU: its Esc thumb holds MEDIA directly, and
 // the tri-layer would switch that straight back off.
 layer_state_t layer_state_set_user(layer_state_t state) {
     if (get_highest_layer(default_layer_state) == _MIRYOKU) return state;
-    return update_tri_layer_state(state, _NUM, _NAV, _ADJUST);
+    return update_tri_layer_state(state, _NUM, _NAV, _MEDIA);
 }
 
 #if defined(ENCODER_MAP_ENABLE)
@@ -369,6 +369,6 @@ const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [_NUM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_MSYM]    = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_MNUM]    = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
-    [_ADJUST]  = { ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(RM_SPDD, RM_SPDU) },
+    [_MEDIA]   = { ENCODER_CCW_CW(RM_VALD, RM_VALU), ENCODER_CCW_CW(RM_SPDD, RM_SPDU) },
 };
 #endif

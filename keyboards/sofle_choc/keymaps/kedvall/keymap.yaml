@@ -17,7 +17,7 @@ layers:
   - [VOICE, Q, W, F, P, B, J, L, U, Y, '''', BSPC]
   - [ESC, CTL A, OPT R, CMD S, T, G, M, N, CMD E, OPT I, CTL O, '''']
   - [LSFT, Z, X, C, D, V, MUTE, MPLY, K, H, ',', .]
-  - [/, RSFT, '', '', ESC ADJ, SPC NAV, TAB, ENT SYM, BSP NUM, DEL, '', '']
+  - [/, RSFT, '', '', ESC MED, SPC NAV, TAB, ENT SYM, BSP NUM, DEL, '', '']
   OPT_DH:
   - - {t: ▽, type: trans}
     - {t: ▽, type: trans}
@@ -362,7 +362,7 @@ layers:
     - {t: ▽, type: trans}
     - {t: ▽, type: trans}
     - {t: ▽, type: trans}
-  ADJUST:
+  MEDIA:
   - ['', '', '', '', '', '', '', '', '', '', '', '']
   - ['', QK BOOT, '', QWERTY, COLEMAK, MIRYOKU, RM TOGG, RM NEXT, RM HUEU, RM SATU, RM VALU, '']
   - ['', LCTL, LOPT, LCMD, LSFT, '', '', MRWD, VOLD, VOLU, MFFD, '']

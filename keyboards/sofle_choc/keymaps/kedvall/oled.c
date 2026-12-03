@@ -186,7 +186,7 @@ static void draw_str2x(int x, int page, const char *s) {
 // ---------------------------------------------------------------------------
 
 // Draws the RGB effect and returns true while an RGB change is recent. Watching the settings rather than the keys
-// also catches the knob on ADJUST, and works on the half that isn't plugged in (QMK syncs the settings).
+// also catches the knob on MEDIA, and works on the half that isn't plugged in (QMK syncs the settings).
 static bool render_rgb_change(void) {
     static uint8_t  last[6];
     static bool     have_last, changed;
@@ -241,7 +241,7 @@ static void render_status(void) {
             case _MSYM:   name = "SYM"; break;
             case _NUM:
             case _MNUM:   name = "NUM"; break;
-            case _ADJUST: name = "ADJUST"; break;
+            case _MEDIA:  name = "MEDIA"; break;
             default:      name = base_name(get_highest_layer(default_layer_state)); break;
         }
         draw_str2x(0, 0, name);

@@ -860,7 +860,7 @@ path.combo {
 <g transform="translate(252, 259)" class="key keypos-52">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">
-<tspan x="0" dy="-0.6em">ESC</tspan><tspan x="0" dy="1.2em">ADJ</tspan>
+<tspan x="0" dy="-0.6em">ESC</tspan><tspan x="0" dy="1.2em">MED</tspan>
 </text>
 </g>
 <g transform="translate(316, 274) rotate(22.5)" class="key keypos-53">
@@ -2334,8 +2334,8 @@ path.combo {
 </g>
 </g>
 </g>
-<g transform="translate(30, 3578)" class="layer-ADJUST">
-<text x="0" y="28" class="label" id="ADJUST">ADJUST:</text>
+<g transform="translate(30, 3578)" class="layer-MEDIA">
+<text x="0" y="28" class="label" id="MEDIA">MEDIA:</text>
 <g transform="translate(0, 56)">
 <g transform="translate(28, 63)" class="key keypos-0">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
