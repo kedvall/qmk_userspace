@@ -358,6 +358,7 @@ static uint8_t cheat_glyph(uint16_t kc) {
         case CW_TOGG:   return 'W' | INV; // Caps Word
         case CHG_PRV:   return '<' | INV;
         case CHG_NXT:   return '>' | INV;
+        case IDX_SFT:   return G_SFT | INV;
     }
     bool shifted = false;
     if (IS_QK_MODS(kc)) {

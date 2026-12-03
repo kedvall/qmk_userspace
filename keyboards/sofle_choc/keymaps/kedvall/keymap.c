@@ -12,6 +12,8 @@
 enum layers {
     _QWERTY,
     _COLEMAK,
+    _QW_SFT,  // index-finger Shift, laid over the base when switched on (see update_index_shift)
+    _DH_SFT,
     _OPT_DH,  // QWERTY only, while Opt is held: letters send Colemak-DH (see post_process_record_user)
     _NAV,
     _SYM,
@@ -39,6 +41,15 @@ enum layers {
 #define CMD_E   RCMD_T(KC_E)
 #define OPT_I   ROPT_T(KC_I)
 #define CTL_O   RCTL_T(KC_O)
+// Shift on the index fingers too, as in Miryoku, while switched on from MEDIA (the outer pinky Shifts always work)
+#define SHFT_F  LSFT_T(KC_F)
+#define SHFT_J  RSFT_T(KC_J)
+#define SHFT_T  LSFT_T(KC_T)
+#define SHFT_N  RSFT_T(KC_N)
+
+enum custom_keycodes {
+    IDX_SFT = QK_USER, // index-finger Shift on/off
+};
 
 #define QWERTY  PDF(_QWERTY)   // persistent default layer (saved to EEPROM)
 #define COLEMAK PDF(_COLEMAK)
@@ -107,6 +118,24 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     KC_ESC,  CTL_A,   OPT_R,   CMD_S,   KC_T,    KC_G,                        KC_M,    KC_N,    CMD_E,   OPT_I,   CTL_O,   KC_QUOT,
     KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_D,    KC_V,    KC_MUTE,   KC_MPLY, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
                       XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, KC_TAB,    ENT_SYM, BSP_NUM, KC_DEL,  XXXXXXX, XXXXXXX
+),
+/*
+ * QW_SFT / DH_SFT - index-finger Shift (hold F/J on QWERTY, T/N on Colemak), laid over the matching base while
+ * switched on from MEDIA. Everything else falls through.
+ */
+[_QW_SFT] = LAYOUT(
+    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, _______, SHFT_F,  _______,                     _______, SHFT_J,  _______, _______, _______, _______,
+    _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______,
+                      _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
+),
+[_DH_SFT] = LAYOUT(
+    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
+    _______, _______, _______, _______, SHFT_T,  _______,                     _______, SHFT_N,  _______, _______, _______, _______,
+    _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______,
+                      _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
  * OPT_DH - on the QWERTY base, holding Opt (without Cmd) turns the letters into Colemak-DH. AeroSpace and herdr
@@ -192,10 +221,11 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * MEDIA - hold Esc. Laid out like Miryoku's MEDIA layer: the layouts sit where it has its own layout switches, the
  * left home row is plain Ctl/Opt/Cmd/Shift as on NAV, and Shift + an RGB key runs it backwards. Prev/Next are the
  * macOS media keys: tap to skip, hold to seek (the other kind seeks in Spotify on local files).
+ * IdxSft switches index-finger Shift on or off (saved, so it survives unplugging).
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Boot |      |      |QWERTY|COLMAK|                    |RGBTog|Effect| Hue+ | Sat+ | Bri+ |      |
+ * |      | Boot |      |IdxSft|QWERTY|COLMAK|                    |RGBTog|Effect| Hue+ | Sat+ | Bri+ |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------|      | Prev | Vol- | Vol+ | Next |      |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
@@ -206,12 +236,33 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_MEDIA] = LAYOUT(
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-    XXXXXXX, QK_BOOT, XXXXXXX, XXXXXXX, QWERTY,  COLEMAK,                     RM_TOGG, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, XXXXXXX,
+    XXXXXXX, QK_BOOT, XXXXXXX, IDX_SFT, QWERTY,  COLEMAK,                     RM_TOGG, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, XXXXXXX,
     XXXXXXX, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     XXXXXXX, KC_MRWD, KC_VOLD, KC_VOLU, KC_MFFD, XXXXXXX,
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
                       _______, _______, _______, _______, _______,   _______, KC_MPLY, _______, _______, _______
 ),
 };
+
+// QMK keeps 4 bytes of EEPROM for the keymap's own settings
+typedef union {
+    uint32_t raw;
+    struct {
+        bool index_shift;
+    };
+} user_config_t;
+
+static user_config_t user_config;
+
+// Turns on the index-Shift overlay for `base` (or neither, when it's switched off).
+static void update_index_shift_for(uint8_t base) {
+    layer_off(_QW_SFT);
+    layer_off(_DH_SFT);
+    if (user_config.index_shift) layer_on(base == _COLEMAK ? _DH_SFT : _QW_SFT);
+}
+
+static void update_index_shift(void) {
+    update_index_shift_for(get_highest_layer(default_layer_state));
+}
 
 // Which special key (if any) a press types, for the left screen. Tap-hold keys only count when tapped.
 static uint8_t special_key(uint16_t keycode, keyrecord_t *record) {
@@ -238,7 +289,21 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         uint8_t key = special_key(keycode, record);
         if (key != SK_NONE) oled_special_pressed(key);
     }
+    if (keycode == IDX_SFT) {
+        if (record->event.pressed) {
+            user_config.index_shift = !user_config.index_shift;
+            eeconfig_update_user(user_config.raw);
+            update_index_shift();
+        }
+        return false; // handled, nothing to send to the computer
+    }
     return true;
+}
+
+// Switching layouts on MEDIA moves index-finger Shift over to the new one.
+layer_state_t default_layer_state_set_user(layer_state_t state) {
+    update_index_shift_for(get_highest_layer(state));
+    return state;
 }
 
 // Switches OPT_DH on and off. Runs after every key, so when a quick home-row Opt chord resolves to Opt, the letter
@@ -251,6 +316,8 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 void keyboard_post_init_user(void) {
     oled_post_init_user();
+    user_config.raw = eeconfig_read_user();
+    update_index_shift();
 }
 
 void housekeeping_task_user(void) {
@@ -273,6 +340,8 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [_QWERTY]  = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
     [_COLEMAK] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
+    [_QW_SFT]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
+    [_DH_SFT]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_OPT_DH]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_NAV]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(KC_MRWD, KC_MFFD) },
     [_SYM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },

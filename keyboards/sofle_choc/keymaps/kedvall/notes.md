@@ -21,6 +21,7 @@ On MEDIA, Shift + an RGB key runs it backwards.
 |-----------------|-------------------------------------------|
 | W + F           | Q (press together)                        |
 | NAV + G         | Caps Word                                 |
+| MEDIA + F       | index-finger Shift (T/N, QWERTY F/J) on/off, saved |
 | Opt + letters   | type Colemak-DH, on the QWERTY base       |
 
 ## Tabs and panes

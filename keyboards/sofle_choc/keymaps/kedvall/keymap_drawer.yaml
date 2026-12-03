@@ -11,6 +11,7 @@ parse_config:
     CHG_PRV: Prev
     CHG_NXT: Next
     CW_TOGG: Caps Word
+    IDX_SFT: {t: Index, h: Shift}
     QK_BOOT: Boot
     RM_TOGG: {t: RGB, h: on/off}
     RM_NEXT: Effect

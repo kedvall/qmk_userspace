@@ -10,7 +10,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 KEYMAP_DRAWER = ['uvx', '--from', 'keymap-drawer', 'keymap', '-c', str(HERE / 'keymap_drawer.yaml')]
-HIDDEN = {'OPT_DH'}  # QWERTY's Opt overlay: the Colemak-DH letters again, nothing new to learn from it
+# Overlays that only repeat base keys: QWERTY's Opt (the Colemak-DH letters) and index-finger Shift (switched on MEDIA)
+HIDDEN = {'OPT_DH', 'QW_SFT', 'DH_SFT'}
 
 
 def layer_names(source, count):
