@@ -265,15 +265,15 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, KC_APP,  KC_SPC,  KC_TAB,    XXXXXXX, XXXXXXX, FUN_HLD, XXXXXXX, XXXXXXX
 ),
 /*
- * MEDIA - hold Esc: RGB on top, volume and tracks on the home row, Stop/Play/Mute on the right thumbs. Shift + an
- * RGB key runs it backwards. Prev/Next are the macOS media keys: tap to skip, hold to seek (the other kind seeks in
- * Spotify on local files).
+ * MEDIA - hold Esc: RGB on top, volume and tracks on the home row, Stop/Play/Mute on the right thumbs, and the
+ * screenshot key where COLEMAK has it, so QWERTY gets it too. Shift + an RGB key runs it backwards. Prev/Next are
+ * the macOS media keys: tap to skip, hold to seek (the other kind seeks in Spotify on local files).
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |      | Boot | Tap  |QWERTY|COLMAK|      |                    |RGBTog|Effect| Hue+ | Sat+ | Bri+ |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------|      | Prev | Vol- | Vol+ | Next |      |
+ * |      | Ctrl | Opt  | Cmd  | Shift|      |-------.    ,-------|      | Prev | Vol- | Vol+ | Next | Shot |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
  * |      |      |      |LkFUN |LkMED |      |-------|    |-------|      |      |      |      |      |      |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
@@ -283,8 +283,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_MEDIA] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
     _______, DT_BOOT, DT_TAP,  DT_EXTR, DT_BASE, XXXXXXX,                     RM_TOGG, RM_NEXT, RM_HUEU, RM_SATU, RM_VALU, _______,
-    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     XXXXXXX, KC_MRWD, KC_VOLD, KC_VOLU, KC_MFFD, _______,
-    _______, XXXXXXX, XXXXXXX, DT_FUN,  DT_MED,  XXXXXXX, _______,   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
+    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, XXXXXXX,                     XXXXXXX, KC_MRWD, KC_VOLD, KC_VOLU, KC_MFFD, SCRNSHT,
+    _______, XXXXXXX, XXXXXXX, DT_FUN,  DT_MED, XXXXXXX, _______,   _______, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,
                       XXXXXXX, XXXXXXX, MED_HLD, XXXXXXX, XXXXXXX,   KC_MSTP, KC_MPLY, KC_MUTE, XXXXXXX, XXXXXXX
 ),
 /*
