@@ -12,7 +12,6 @@
 enum layers {
     _QWERTY,
     _COLEMAK,
-    _CORNE,  // optional overlay on either base: Corne-size practice (toggle on ADJUST)
     _OPT_DH, // QWERTY only, while Opt is held: letters send Colemak-DH (see post_process_record_user)
     _NAV,    // red
     _SYM,    // blue
@@ -22,7 +21,6 @@ enum layers {
 
 enum custom_keycodes {
     OLED_NXT = QK_USER, // switch the right screen between cheat sheet and Bongo Cat
-    CORNE,              // Corne mode on/off (saved, so it survives unplugging)
 };
 
 #include "oled.c" // screens; uses the layer names above
@@ -113,18 +111,6 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, KC_TAB,  SYM,     NUM,       NAV,     KC_SPC,  KC_ENT,  XXXXXXX, XXXXXXX
 ),
 /*
- * CORNE mode - laid over QWERTY/Colemak to practise on a Corne-size board (3 rows x 6 columns + 3 thumbs per side).
- * The base layers already only use the Corne keys plus the number row, so this just switches the number row off.
- * Numbers are on NUM, backtick on SYM. Knobs still work.
- */
-[_CORNE] = LAYOUT(
-    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______,
-                      _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
-),
-/*
  * OPT_DH - on the QWERTY base, holding Opt (without Cmd) turns the letters into Colemak-DH. AeroSpace and herdr
  * bindings are Opt + a key position (focus on N E I O, workspaces on the left hand), and this keeps every position
  * sending the same letter on both layouts. Remove once QWERTY is gone.
@@ -210,7 +196,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Boot |      |QWERTY|COLMAK| OLED |CORNE |                    |      |      |      |      |      |      |
+ * | Boot |      |QWERTY|COLMAK| OLED |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |RGBTog| Hue+ | Sat+ | Bri+ | Mode+|      |-------.    ,-------|      | Vol- | Mute | Vol+ |      |      |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
@@ -221,7 +207,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_ADJUST] = LAYOUT(
     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,                     XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
-    QK_BOOT, XXXXXXX, QWERTY,  COLEMAK, OLED_NXT,CORNE,                       XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
+    QK_BOOT, XXXXXXX, QWERTY,  COLEMAK, OLED_NXT,XXXXXXX,                    XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX,
     RM_TOGG, RM_HUEU, RM_SATU, RM_VALU, RM_NEXT, XXXXXXX,                     XXXXXXX, KC_VOLD, KC_MUTE, KC_VOLU, XXXXXXX, XXXXXXX,
     XXXXXXX, RM_HUED, RM_SATD, RM_VALD, RM_PREV, XXXXXXX, _______,   _______, XXXXXXX, KC_MPRV, KC_MPLY, KC_MNXT, XXXXXXX, XXXXXXX,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
@@ -257,13 +243,6 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
         case OLED_NXT:
             if (record->event.pressed) oled_next_mode();
             return false; // handled, nothing to send to the computer
-        case CORNE:
-            if (record->event.pressed) {
-                layer_invert(_CORNE);
-                user_config.corne = layer_state_is(_CORNE);
-                eeconfig_update_user(user_config.raw);
-            }
-            return false;
     }
     return true;
 }
@@ -278,7 +257,6 @@ void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
 
 void keyboard_post_init_user(void) {
     oled_post_init_user(); // also loads user_config from EEPROM
-    if (user_config.corne) layer_on(_CORNE);
 }
 
 void housekeeping_task_user(void) {
@@ -306,7 +284,6 @@ layer_state_t layer_state_set_user(layer_state_t state) {
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [_QWERTY]  = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
     [_COLEMAK] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
-    [_CORNE]   = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_OPT_DH]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_NAV]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(KC_MPRV, KC_MNXT) },
     [_SYM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },

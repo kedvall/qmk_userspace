@@ -33,7 +33,6 @@ typedef union {
     uint32_t raw;
     struct {
         uint8_t oled_mode;
-        uint8_t corne; // Corne mode on (see keymap.c)
     };
 } user_config_t;
 
@@ -54,12 +53,6 @@ static uint32_t    special_timer;
 
 static void sync_slave_handler(uint8_t in_len, const void *in_data, uint8_t out_len, void *out_data) {
     if (in_len == sizeof(sync_state)) memcpy(&sync_state, in_data, sizeof(sync_state));
-}
-
-void eeconfig_init_user(void) { // runs when EEPROM is reset/initialised
-    user_config.raw   = 0;
-    user_config.corne = true; // Corne-size is the layout being learned; the full Sofle is the opt-in
-    eeconfig_update_user(user_config.raw);
 }
 
 void oled_post_init_user(void) {
@@ -219,7 +212,6 @@ static void render_status(void) {
         case _SYM:    layer_name = "SYM"; break;
         case _NUM:    layer_name = "NUM"; break;
         case _ADJUST: layer_name = "ADJUST"; break;
-        case _CORNE:  layer_name = "CORNE"; break;
         default:      layer_name = "BASE"; break;
     }
     draw_str2x(0, 0, layer_name);
@@ -270,7 +262,6 @@ typedef struct {
     uint8_t     text_row;   // row drawn as the two strings below instead of cells (for F-keys)
     const char *text_left;  // NULL = no text row
     const char *text_right;
-    bool        sofle_only; // text row is on the number row, which Corne mode switches off
 } cheat_sheet_t;
 
 // Base letters while learning Colemak-DH. Outer columns are left off: they're the same keys as on QWERTY.
@@ -279,38 +270,38 @@ static const cheat_sheet_t base_sheet = {{
     {' ', 'Q', 'W', 'F', 'P', 'B',              'J', 'L', 'U', 'Y', ';', ' '},
     {' ', 'A', 'R', 'S', 'T', 'G',              'M', 'N', 'E', 'I', 'O', ' '},
     {' ', 'Z', 'X', 'C', 'D', 'V',              'K', 'H', ',', '.', '/', ' '},
-}, 0, NULL, NULL, false};
+}, 0, NULL, NULL};
 
 static const cheat_sheet_t nav_sheet = {{
     {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
     {' ', ' ',   ' ',   ' ',   ' ',   ' ',        ' ', ' ',    ' ',    ' ',    ' ',    ' '},
     {' ', G_CTL, G_OPT, G_CMD, G_SFT, 'W' | INV,  ' ', G_LEFT, G_DOWN, G_UP, G_RGHT, ' '},
     {' ', ' ',   ' ',   '<' | INV, '>' | INV, 'B' | INV,  ' ', 'H', G_PGDN, G_PGUP, 'E', ' '},
-}, 1, "F11 F1-5", "F6-10 Del", false};
+}, 1, "F11 F1-5", "F6-10 Del"};
 
 static const cheat_sheet_t sym_sheet = {{
     {' ',   ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', ' '},
     {'`',   ' ', ' ', ' ', ' ', ' ',              ' ', ' ', ' ', ' ', ' ', G_BSPC},
     {' ',   '!', '@', '#', '$', '%',              '^', '&', '*', '(', ')', '|'},
     {' ',   '=', '~', '+', '{', '}',              '[', ']', '_', '-', '\\', ' '},
-}, 0, "F12 F1-F5", "F6-F11", true};
+}, 0, "F12 F1-F5", "F6-F11"};
 
 static const cheat_sheet_t num_sheet = {{
     {' ', ' ',   ' ',   ' ',   ' ', ' ',          ' ', ' ', ' ', ' ', ' ', ' '},
     {' ', ' ',   ' ',   ' ',   ' ', ' ',          '/', '7', '8', '9', '-', ' '},
     {' ', G_CTL, G_OPT, G_CMD, G_SFT, ' ',        '*', '4', '5', '6', '+', ' '},
     {' ', ' ',   ' ',   ' ',   ' ', ' ',          ',', '1', '2', '3', '=', ' '},
-}, 0, "", "thumb 0 .", false};
+}, 0, "", "thumb 0 ."};
 
-// Boxed letters are "special": Boot, QWERTY, Colemak, OLED mode, c = Corne mode on/off. On NAV: W = Caps Word,
-// B = herdr prefix, </> = JetBrains previous/next change.
+// Boxed letters are "special": Boot, QWERTY, Colemak, OLED mode. On NAV: W = Caps Word, B = herdr prefix,
+// </> = JetBrains previous/next change.
 // RGB: * on/off, H/h hue, S/s saturation, B/b brightness, >/< effect.
 static const cheat_sheet_t adjust_sheet = {{
     {' ',       ' ', ' ',       ' ',       ' ',       ' ',     ' ', ' ',    ' ',    ' ',    ' ', ' '},
-    {'!' | INV, ' ', 'Q' | INV, 'C' | INV, 'O' | INV, 'c' | INV, ' ', ' ',    ' ',    ' ',    ' ', ' '},
+    {'!' | INV, ' ', 'Q' | INV, 'C' | INV, 'O' | INV, ' ',     ' ', ' ',    ' ',    ' ',    ' ', ' '},
     {'*',       'H', 'S',       'B',       '>',       ' ',     ' ', '-',    'x',    '+',    ' ', ' '},
     {' ',       'h', 's',       'b',       '<',       ' ',     ' ', G_PREV, 'p',    G_PLAY, ' ', ' '},
-}, 0, NULL, NULL, false};
+}, 0, NULL, NULL};
 
 static int cheat_cell_x(uint8_t col) {
     return col < 6 ? 2 + col * 10 : 70 + (col - 6) * 10;
@@ -327,10 +318,8 @@ static void render_cheat(uint8_t layer) {
     }
     for (uint8_t row = 0; row < 4; row++) {
         if (row == sheet->text_row && sheet->text_left) {
-            if (!(sheet->sofle_only && layer_state_is(_CORNE))) {
-                draw_str(2, row, sheet->text_left, false);
-                draw_str(70, row, sheet->text_right, false);
-            }
+            draw_str(2, row, sheet->text_left, false);
+            draw_str(70, row, sheet->text_right, false);
             continue;
         }
         for (uint8_t col = 0; col < 12; col++) {
