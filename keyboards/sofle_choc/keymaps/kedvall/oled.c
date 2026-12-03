@@ -142,47 +142,59 @@ static int draw_str(int x, int page, const char *s, bool inverted) {
     return x;
 }
 
-// Like draw_str, but squeezes out the gap between letters when the text wouldn't fit across the screen otherwise.
-static void draw_str_fit(int x, int page, const char *s) {
-    int step = (int)strlen(s) * 6 > SCREEN_W - x ? 5 : 6;
-    for (; *s; s++, x += step) draw_char(x, page, (uint8_t)*s, false);
-}
+// The left screen is split into three equal rows instead of the four 8-pixel pages: 10 pixels each, 1 apart. Text sits
+// 1 pixel down in its row, so a boxed (inverted) label gets a margin above and below.
+#define ROW_H 11
 
-// Text in a box: inverted with a one-pixel margin when `on`, plain otherwise.
-static void draw_label(int x, int page, const char *s, bool on) {
-    put_col(x, page, on ? 0xFF : 0);
-    int end = draw_str(x + 1, page, s, on);
-    put_col(end, page, on ? 0xFF : 0);
-}
-
-// Double-size character (12x16), spanning `page` and `page + 1`.
-static void draw_char2x(int x, int page, uint8_t c) {
-    for (uint8_t i = 0; i < 6; i++) {
-        uint8_t  b    = glyph_col(c, i);
-        uint16_t tall = 0;
-        for (uint8_t bit = 0; bit < 8; bit++) {
-            if (b & (1 << bit)) tall |= 3u << (bit * 2);
-        }
-        for (uint8_t d = 0; d < 2; d++) {
-            put_col(x + i * 2 + d, page, tall & 0xFF);
-            put_col(x + i * 2 + d, page + 1, tall >> 8);
-        }
+// ORs a column of up to 16 pixels into the framebuffer, starting `y` pixels down. The buffer is cleared every frame.
+static void put_bits(int x, int y, uint16_t bits) {
+    if (x < 0 || x >= SCREEN_W) return;
+    for (uint8_t i = 0; i < 16; i++) {
+        int py = y + i;
+        if ((bits >> i) & 1 && py >= 0 && py < PAGES * 8) fb[(py / 8) * SCREEN_W + x] |= 1 << (py % 8);
     }
 }
 
-static void draw_str2x(int x, int page, const char *s) {
-    for (; *s; s++, x += 12) draw_char2x(x, page, (uint8_t)*s);
+static void row_char(int x, uint8_t row, uint8_t c, bool inverted) {
+    for (uint8_t i = 0; i < 6; i++) {
+        uint16_t b = (uint16_t)glyph_col(c, i) << 1;
+        put_bits(x + i, row * ROW_H, inverted ? ~b & 0x3FF : b);
+    }
+}
+
+static int row_str(int x, uint8_t row, const char *s, bool inverted) {
+    for (; *s; s++, x += 6) row_char(x, row, (uint8_t)*s, inverted);
+    return x;
+}
+
+// Like row_str, but squeezes out the gap between letters when the text wouldn't fit across the screen otherwise.
+static void row_str_fit(int x, uint8_t row, const char *s) {
+    int step = (int)strlen(s) * 6 > SCREEN_W - x ? 5 : 6;
+    for (; *s; s++, x += step) row_char(x, row, (uint8_t)*s, false);
+}
+
+// Text in a box: inverted with a one-pixel margin all round when `on`, plain otherwise. `icon`, if not 0, goes first
+// with a pixel of space after it.
+static void row_label(int x, uint8_t row, uint8_t icon, const char *s, bool on) {
+    if (on) put_bits(x, row * ROW_H, 0x3FF);
+    x++;
+    if (icon) {
+        row_char(x, row, icon, on);
+        if (on) put_bits(x + 6, row * ROW_H, 0x3FF);
+        x += 7;
+    }
+    int end = row_str(x, row, s, on);
+    if (on) put_bits(end, row * ROW_H, 0x3FF);
 }
 
 // ---------------------------------------------------------------------------
 // Left screen: status panel
 //
 //   COLEMAK           CAPS     <- the held layer, or the base layout when none is; CAPS or WORD while on
-//   (2x size)
 //   esc tab spc ent bsp del    <- boxed for a moment when tapped
 //   ⌃ctl  ⌥opt  ⌘cmd  ⇧sft     <- boxed while held; in the left home row's order, pinky to index
 //
-// For a moment after any RGB setting changes, the top two lines show the effect and its values instead.
+// For a moment after any RGB setting changes, the top two rows show the effect and its values instead.
 // ---------------------------------------------------------------------------
 
 // Draws the RGB effect and returns true while an RGB change is recent. Watching the settings rather than the keys
@@ -204,7 +216,7 @@ static bool render_rgb_change(void) {
     if (!changed || timer_elapsed32(changed_at) > 1500) return false;
 
     if (!now[0]) {
-        draw_str(0, 0, "RGB OFF", false);
+        row_str(0, 0, "RGB OFF", false);
         return true;
     }
     char name[24];
@@ -213,13 +225,13 @@ static bool render_rgb_change(void) {
     for (char *c = name; *c; c++) {
         if (*c == '_') *c = ' ';
     }
-    draw_str_fit(0, 0, name);
+    row_str_fit(0, 0, name);
 
     static const char labels[][5] = {"H", " S", " V", " SPD"};
     int x = 0;
     for (uint8_t i = 0; i < 4; i++) {
-        x = draw_str(x, 1, labels[i], false);
-        x = draw_str(x, 1, get_u8_str(now[2 + i], ' '), false); // padded, so the numbers don't shift as they change
+        x = row_str(x, 1, labels[i], false);
+        x = row_str(x, 1, get_u8_str(now[2 + i], ' '), false); // padded, so the numbers don't shift as they change
     }
     return true;
 }
@@ -247,34 +259,35 @@ static uint8_t current_layer(void) {
 
 static void render_status(void) {
     if (!render_rgb_change()) {
-        draw_str2x(0, 0, layer_name(current_layer()));
+        row_str(1, 0, layer_name(current_layer()), false);
 
         if (host_keyboard_led_state().caps_lock) {
-            draw_label(SCREEN_W - 4 * 6 - 2, 1, "CAPS", true);
+            row_label(SCREEN_W - 4 * 6 - 2, 0, 0, "CAPS", true);
         } else if (sync_state.caps_word) {
-            draw_label(SCREEN_W - 4 * 6 - 2, 1, "WORD", true);
+            row_label(SCREEN_W - 4 * 6 - 2, 0, 0, "WORD", true);
         }
-    }
 
-    static const char tap_labels[][4] = {
-        [SK_ESC] = "esc", [SK_TAB] = "tab", [SK_SPC] = "spc", [SK_ENT] = "ent", [SK_BSPC] = "bsp", [SK_DEL] = "del",
-    };
-    for (uint8_t key = SK_ESC; key < SK_COUNT; key++) {
-        bool flashing = timer_elapsed32(special_timers[key]) < 150;
-        draw_label(1 + (key - SK_ESC) * 21, 2, tap_labels[key], flashing);
+        static const char tap_labels[][4] = {
+            [SK_ESC] = "esc", [SK_TAB] = "tab", [SK_SPC] = "spc", [SK_ENT] = "ent", [SK_BSPC] = "bsp", [SK_DEL] = "del",
+        };
+        for (uint8_t key = SK_ESC; key < SK_COUNT; key++) {
+            bool flashing = timer_elapsed32(special_timers[key]) < 150;
+            row_label(1 + (key - SK_ESC) * 21, 1, 0, tap_labels[key], flashing);
+        }
     }
 
     static const struct {
         uint8_t mask;
-        char    label[5];
+        uint8_t icon;
+        char    label[4];
     } mods[] = {
-        {MOD_MASK_CTRL, {G_CTL, 'c', 't', 'l', 0}},
-        {MOD_MASK_ALT, {G_OPT, 'o', 'p', 't', 0}},
-        {MOD_MASK_GUI, {G_CMD, 'c', 'm', 'd', 0}},
-        {MOD_MASK_SHIFT, {G_SFT, 's', 'f', 't', 0}},
+        {MOD_MASK_CTRL, G_CTL, "ctl"},
+        {MOD_MASK_ALT, G_OPT, "opt"},
+        {MOD_MASK_GUI, G_CMD, "cmd"},
+        {MOD_MASK_SHIFT, G_SFT, "sft"},
     };
     uint8_t held = get_mods() | get_oneshot_mods();
-    for (uint8_t i = 0; i < 4; i++) draw_label(i * 32 + 2, 3, mods[i].label, held & mods[i].mask);
+    for (uint8_t i = 0; i < 4; i++) row_label(i * 32 + 2, 2, mods[i].icon, mods[i].label, held & mods[i].mask);
 }
 
 // ---------------------------------------------------------------------------
