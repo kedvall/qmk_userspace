@@ -158,13 +158,13 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * placement: no reach to the inner column). The left home row is plain Ctl/Opt/Cmd/Shift here, the first three in
  * the same places as on the letters, so Opt+arrow (word), Cmd+arrow (line) and Shift+arrow (select) are quick.
  * CapsWd: capitals until the next space/punctuation; - types _ meanwhile.
- * Del is NAV + Backspace.
+ * F1-F10 run across the two halves, F11 and F12 sit at either end. Del is NAV + ' (the only Del off MIRYOKU).
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | F11  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | Del  |
+ * | F11  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | F12  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * |      | Ctrl | Opt  | Cmd  | Shift|CapsWd|-------.    ,-------|      | Left | Down |  Up  | Right| F12  |
+ * |      | Ctrl | Opt  | Cmd  | Shift|CapsWd|-------.    ,-------|      | Left | Down |  Up  | Right| Del  |
  * |------+------+------+------+------+------|       |    |       |------+------+------+------+------+------|
  * |Shift |      |      |ChgPrv|ChgNxt|      |-------|    |-------|      | Home | PgDn | PgUp | End  | Shift|
  * `-----------------------------------------/       /     \      \-----------------------------------------'
@@ -173,8 +173,8 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  */
 [_NAV] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    KC_F11,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_DEL,
-    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, CW_TOGG,                    XXXXXXX, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, KC_F12,
+    KC_F11,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F12,
+    _______, KC_LCTL, KC_LOPT, KC_LCMD, KC_LSFT, CW_TOGG,                    XXXXXXX, KC_LEFT, KC_DOWN, KC_UP,   KC_RGHT, KC_DEL,
     _______, XXXXXXX, XXXXXXX, CHG_PRV, CHG_NXT, XXXXXXX, _______,   _______, XXXXXXX, KC_HOME, KC_PGDN, KC_PGUP, KC_END,  _______,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
@@ -184,7 +184,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * split (-) is used a lot. On the left, | ~ ` go on the strongest fingers by how often they're used, \ mirrors the
  * base layer's /, and ^B (herdr prefix) is on Colemak's B.
  * ,-----------------------------------------.                    ,-----------------------------------------.
- * | F12  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | F11  |
+ * | F11  |  F1  |  F2  |  F3  |  F4  |  F5  |                    |  F6  |  F7  |  F8  |  F9  | F10  | F12  |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |      |      |   `  |   ~  |   |  |  ^B  |                    |      |   [  |   ]  |   {  |   }  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
@@ -196,7 +196,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  *            `----------------------------------'           '------''---------------------------'
  */
 [_SYM] = LAYOUT(
-    KC_F12,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F11,
+    KC_F11,  KC_F1,   KC_F2,   KC_F3,   KC_F4,   KC_F5,                       KC_F6,   KC_F7,   KC_F8,   KC_F9,   KC_F10,  KC_F12,
     _______, XXXXXXX, KC_GRV,  KC_TILD, KC_PIPE, HERDR,                       XXXXXXX, KC_LBRC, KC_RBRC, KC_LCBR, KC_RCBR, _______,
     _______, KC_EXLM, KC_AT,   KC_HASH, KC_DLR,  KC_PERC,                     KC_CIRC, KC_AMPR, KC_ASTR, KC_LPRN, KC_RPRN, XXXXXXX,
     _______, KC_BSLS, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX, _______,   _______, XXXXXXX, KC_MINS, KC_UNDS, KC_EQL,  KC_PLUS, _______,
