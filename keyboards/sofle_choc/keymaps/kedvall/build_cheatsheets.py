@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Draws keymap.svg, one diagram per layer, from keymap.c with keymap-drawer.
 
-Run it after changing keymap.c. keymap.yaml is keymap-drawer's intermediate form, kept so a later config can tweak
-labels without re-parsing.
+Run it after changing keymap.c. Labels and drawing settings live in keymap_drawer.yaml.
 """
 import json
 import re
@@ -10,7 +9,8 @@ import subprocess
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-KEYMAP_DRAWER = ['uvx', '--from', 'keymap-drawer', 'keymap']
+KEYMAP_DRAWER = ['uvx', '--from', 'keymap-drawer', 'keymap', '-c', str(HERE / 'keymap_drawer.yaml')]
+HIDDEN = {'OPT_DH'}  # QWERTY's Opt overlay: the Colemak-DH letters again, nothing new to learn from it
 
 
 def layer_names(source, count):
@@ -34,12 +34,12 @@ def main():
         [*KEYMAP_DRAWER, 'parse', '-q', '-', '-c', '12', '--layer-names', *names],
         input=keymap_json, capture_output=True, text=True, check=True,
     ).stdout
-    (HERE / 'keymap.yaml').write_text(keymap_yaml)
+    shown = [name for name in names if name not in HIDDEN]
     svg = subprocess.run(
-        [*KEYMAP_DRAWER, 'draw', '-'], input=keymap_yaml, capture_output=True, text=True, check=True,
+        [*KEYMAP_DRAWER, 'draw', '-', '-s', *shown], input=keymap_yaml, capture_output=True, text=True, check=True,
     ).stdout
     (HERE / 'keymap.svg').write_text(svg)
-    print(f'keymap.svg: {count} layers')
+    print(f'keymap.svg: {len(shown)} layers')
 
 
 if __name__ == '__main__':

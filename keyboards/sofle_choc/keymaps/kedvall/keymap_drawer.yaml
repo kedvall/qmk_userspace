@@ -1,0 +1,26 @@
+# keymap-drawer settings for keymap.svg (see build_cheatsheets.py). Only what differs from its defaults;
+# `uvx --from keymap-drawer keymap dump-config` lists the rest.
+draw_config:
+  # Labels longer than this get a smaller font, so QWERTY / COLEMAK / MIRYOKU on MEDIA fit their keys
+  shrink_wide_legends: 5
+
+parse_config:
+  # Labels for keys as they're written in keymap.c; anything not listed keeps keymap-drawer's own label
+  raw_binding_map:
+    VOICE: Voice
+    HERDR: {t: ^B, h: herdr}
+    CHG_PRV: Prev
+    CHG_NXT: Next
+    CW_TOGG: Caps Word
+    QK_BOOT: Boot
+    RM_TOGG: {t: RGB, h: on/off}
+    RM_NEXT: Effect
+    RM_HUEU: Hue+
+    RM_SATU: Sat+
+    RM_VALU: Bri+
+    KC_MRWD: Prev
+    KC_MFFD: Next
+    KC_MPLY: Play
+    KC_MUTE: Mute
+    KC_VOLD: Vol−
+    KC_VOLU: Vol+
