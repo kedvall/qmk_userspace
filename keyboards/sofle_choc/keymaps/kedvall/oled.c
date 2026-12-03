@@ -177,8 +177,8 @@ static void draw_str2x(int x, int page, const char *s) {
 // ---------------------------------------------------------------------------
 // Left screen: status panel
 //
-//   COLEMAK           CAPS     <- the held layer, or the base layout when none is; CAPS or WORD while on
-//   (2x size)
+//   COLEMAK           ⇧idx     <- index-finger Shift, while it's on (switched on MEDIA)
+//   (2x size)         CAPS     <- the held layer, or the base layout when none is; CAPS or WORD while on
 //   esc tab spc ent bsp del    <- boxed for a moment when tapped
 //   ⌘cmd  ⌥opt  ⌃ctl  ⇧sft     <- boxed while held
 //
@@ -243,6 +243,11 @@ static void render_status(void) {
         }
         draw_str2x(0, 0, name);
 
+        // Off means a plain-letters overlay is on, and layers are synced, so both halves know without extra data
+        if (!layer_state_is(_QW_PLN) && !layer_state_is(_DH_PLN)) {
+            static const char index_shift[] = {G_SFT, 'i', 'd', 'x', 0};
+            draw_label(SCREEN_W - 4 * 6 - 2, 0, index_shift, true);
+        }
         if (host_keyboard_led_state().caps_lock) {
             draw_label(SCREEN_W - 4 * 6 - 2, 1, "CAPS", true);
         } else if (sync_state.caps_word) {

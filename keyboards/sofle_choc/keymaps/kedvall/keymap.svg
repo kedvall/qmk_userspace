@@ -256,9 +256,10 @@ g.keypos-54 text.hold, g.keypos-55 text.hold { transform: translateY(-20px); } /
 <text x="0" y="0" class="key mod tap">D</text>
 <text x="0" y="24" class="key mod hold">Cmd</text>
 </g>
-<g transform="translate(252, 147)" class="key keypos-28">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">F</text>
+<g transform="translate(252, 147)" class="key mod keypos-28">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key mod"/>
+<text x="0" y="0" class="key mod tap">F</text>
+<text x="0" y="24" class="key mod hold">Shift</text>
 </g>
 <g transform="translate(308, 154)" class="key keypos-29">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
@@ -268,9 +269,10 @@ g.keypos-54 text.hold, g.keypos-55 text.hold { transform: translateY(-20px); } /
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">H</text>
 </g>
-<g transform="translate(644, 147)" class="key keypos-31">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">J</text>
+<g transform="translate(644, 147)" class="key mod keypos-31">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key mod"/>
+<text x="0" y="0" class="key mod tap">J</text>
+<text x="0" y="24" class="key mod hold">Shift</text>
 </g>
 <g transform="translate(700, 140)" class="key mod keypos-32">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key mod"/>
@@ -507,9 +509,10 @@ g.keypos-54 text.hold, g.keypos-55 text.hold { transform: translateY(-20px); } /
 <text x="0" y="0" class="key mod tap">S</text>
 <text x="0" y="24" class="key mod hold">Cmd</text>
 </g>
-<g transform="translate(252, 147)" class="key keypos-28">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">T</text>
+<g transform="translate(252, 147)" class="key mod keypos-28">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key mod"/>
+<text x="0" y="0" class="key mod tap">T</text>
+<text x="0" y="24" class="key mod hold">Shift</text>
 </g>
 <g transform="translate(308, 154)" class="key keypos-29">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
@@ -519,9 +522,10 @@ g.keypos-54 text.hold, g.keypos-55 text.hold { transform: translateY(-20px); } /
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
 <text x="0" y="0" class="key tap">M</text>
 </g>
-<g transform="translate(644, 147)" class="key keypos-31">
-<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key"/>
-<text x="0" y="0" class="key tap">N</text>
+<g transform="translate(644, 147)" class="key mod keypos-31">
+<rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key mod"/>
+<text x="0" y="0" class="key mod tap">N</text>
+<text x="0" y="24" class="key mod hold">Shift</text>
 </g>
 <g transform="translate(700, 140)" class="key mod keypos-32">
 <rect rx="6" ry="6" x="-26" y="-26" width="52" height="52" class="key mod"/>

@@ -12,8 +12,8 @@
 enum layers {
     _QWERTY,
     _COLEMAK,
-    _QW_SFT,  // index-finger Shift, laid over the base when switched on (see update_index_shift)
-    _DH_SFT,
+    _QW_PLN,  // plain index-finger letters, laid over the base while index Shift is off (see update_index_shift)
+    _DH_PLN,
     _OPT_DH,  // QWERTY only, while Opt is held: letters send Colemak-DH (see post_process_record_user)
     _NAV,
     _SYM,
@@ -34,7 +34,7 @@ enum layers {
 #define NUM_HLD _______
 
 // Home-row mods: tap for the letter, hold for the modifier. Mirrored on both hands: pinky Ctrl, ring Opt, middle
-// Cmd. Index fingers stay plain letters, since they type too often to risk misfires. QWERTY first, then Colemak-DH.
+// Cmd. Index fingers hold Shift (below), unless that's switched off. QWERTY first, then Colemak-DH.
 #define CTL_A   LCTL_T(KC_A)
 #define OPT_S   LOPT_T(KC_S)
 #define CMD_D   LCMD_T(KC_D)
@@ -46,7 +46,7 @@ enum layers {
 #define CMD_E   RCMD_T(KC_E)
 #define OPT_I   ROPT_T(KC_I)
 #define CTL_O   RCTL_T(KC_O)
-// Shift on the index fingers too, as in Miryoku, while switched on from MEDIA (the outer pinky Shifts always work)
+// Shift on the index fingers too, as in Miryoku. On unless switched off from MEDIA; the outer pinky Shifts always work.
 #define SHFT_F  LSFT_T(KC_F)
 #define SHFT_J  RSFT_T(KC_J)
 #define SHFT_T  LSFT_T(KC_T)
@@ -86,7 +86,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |Voice |   Q  |   W  |   E  |   R  |   T  |                    |   Y  |   U  |   I  |   O  |   P  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Esc  | A Ctl| S Opt| D Cmd|   F  |   G  |-------.    ,-------|   H  |   J  | K Cmd| L Opt| ; Ctl|  '   |
+ * | Esc  | A Ctl| S Opt| D Cmd| F Sft|   G  |-------.    ,-------|   H  | J Sft| K Cmd| L Opt| ; Ctl|  '   |
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
  * |Shift |   Z  |   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  |   /  |Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
@@ -97,7 +97,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_QWERTY] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
     VOICE,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                        KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    KC_BSPC,
-    KC_ESC,  CTL_A,   OPT_S,   CMD_D,   KC_F,    KC_G,                        KC_H,    KC_J,    CMD_K,   OPT_L,   CTL_SCN, KC_QUOT,
+    KC_ESC,  CTL_A,   OPT_S,   CMD_D,   SHFT_F,  KC_G,                        KC_H,    SHFT_J,  CMD_K,   OPT_L,   CTL_SCN, KC_QUOT,
     KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_V,    KC_B,    KC_MUTE,   KC_MPLY, KC_N,    KC_M,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
                       XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, KC_TAB,    ENT_SYM, BSP_NUM, KC_DEL,  XXXXXXX, XXXXXXX
 ),
@@ -109,7 +109,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
  * |Voice |   Q  |   W  |   F  |   P  |   B  |                    |   J  |   L  |   U  |   Y  |   '  | Bspc |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
- * | Esc  | A Ctl| R Opt| S Cmd|   T  |   G  |-------.    ,-------|   M  |   N  | E Cmd| I Opt| O Ctl|  '   |
+ * | Esc  | A Ctl| R Opt| S Cmd| T Sft|   G  |-------.    ,-------|   M  | N Sft| E Cmd| I Opt| O Ctl|  '   |
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
  * |Shift |   Z  |   X  |   C  |   D  |   V  |-------|    |-------|   K  |   H  |   ,  |   .  |   /  |Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
@@ -120,25 +120,25 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 [_COLEMAK] = LAYOUT(
     KC_GRV,  KC_1,    KC_2,    KC_3,    KC_4,    KC_5,                        KC_6,    KC_7,    KC_8,    KC_9,    KC_0,    KC_GRV,
     VOICE,   KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, KC_BSPC,
-    KC_ESC,  CTL_A,   OPT_R,   CMD_S,   KC_T,    KC_G,                        KC_M,    KC_N,    CMD_E,   OPT_I,   CTL_O,   KC_QUOT,
+    KC_ESC,  CTL_A,   OPT_R,   CMD_S,   SHFT_T,  KC_G,                        KC_M,    SHFT_N,  CMD_E,   OPT_I,   CTL_O,   KC_QUOT,
     KC_LSFT, KC_Z,    KC_X,    KC_C,    KC_D,    KC_V,    KC_MUTE,   KC_MPLY, KC_K,    KC_H,    KC_COMM, KC_DOT,  KC_SLSH, KC_RSFT,
                       XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, KC_TAB,    ENT_SYM, BSP_NUM, KC_DEL,  XXXXXXX, XXXXXXX
 ),
 /*
- * QW_SFT / DH_SFT - index-finger Shift (hold F/J on QWERTY, T/N on Colemak), laid over the matching base while
- * switched on from MEDIA. Everything else falls through.
+ * QW_PLN / DH_PLN - plain index-finger letters (F/J on QWERTY, T/N on Colemak), laid over the matching base while
+ * index Shift is switched off from MEDIA. Everything else falls through.
  */
-[_QW_SFT] = LAYOUT(
+[_QW_PLN] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, _______, _______, _______, SHFT_F,  _______,                     _______, SHFT_J,  _______, _______, _______, _______,
+    _______, _______, _______, _______, KC_F,    _______,                     _______, KC_J,    _______, _______, _______, _______,
     _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
-[_DH_SFT] = LAYOUT(
+[_DH_PLN] = LAYOUT(
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
     _______, _______, _______, _______, _______, _______,                     _______, _______, _______, _______, _______, _______,
-    _______, _______, _______, _______, SHFT_T,  _______,                     _______, SHFT_N,  _______, _______, _______, _______,
+    _______, _______, _______, _______, KC_T,    _______,                     _______, KC_N,    _______, _______, _______, _______,
     _______, _______, _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______, _______, _______,
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
@@ -226,7 +226,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * MEDIA - hold Esc. Laid out like Miryoku's MEDIA layer: the layouts sit where it has its own layout switches, the
  * left home row is plain Ctl/Opt/Cmd/Shift as on NAV, and Shift + an RGB key runs it backwards. Prev/Next are the
  * macOS media keys: tap to skip, hold to seek (the other kind seeks in Spotify on local files).
- * IdxSft switches index-finger Shift on or off (saved, so it survives unplugging).
+ * IdxSft switches index-finger Shift off or back on (saved, so it survives unplugging; on to start with).
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
@@ -248,21 +248,21 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
 ),
 };
 
-// QMK keeps 4 bytes of EEPROM for the keymap's own settings
+// QMK keeps 4 bytes of EEPROM for the keymap's own settings. They start out zero, so index Shift starts out on.
 typedef union {
     uint32_t raw;
     struct {
-        bool index_shift;
+        bool index_shift_off;
     };
 } user_config_t;
 
 static user_config_t user_config;
 
-// Turns on the index-Shift overlay for `base` (or neither, when it's switched off).
+// Lays the plain-letters overlay for `base` over it while index Shift is off (and neither while it's on).
 static void update_index_shift_for(uint8_t base) {
-    layer_off(_QW_SFT);
-    layer_off(_DH_SFT);
-    if (user_config.index_shift) layer_on(base == _COLEMAK ? _DH_SFT : _QW_SFT);
+    layer_off(_QW_PLN);
+    layer_off(_DH_PLN);
+    if (user_config.index_shift_off) layer_on(base == _COLEMAK ? _DH_PLN : _QW_PLN);
 }
 
 static void update_index_shift(void) {
@@ -296,7 +296,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     }
     if (keycode == IDX_SFT) {
         if (record->event.pressed) {
-            user_config.index_shift = !user_config.index_shift;
+            user_config.index_shift_off = !user_config.index_shift_off;
             eeconfig_update_user(user_config.raw);
             update_index_shift();
         }
@@ -305,7 +305,7 @@ bool process_record_user(uint16_t keycode, keyrecord_t *record) {
     return true;
 }
 
-// Switching layouts on MEDIA moves index-finger Shift over to the new one.
+// Switching layouts on MEDIA moves the plain-letters overlay over to the new one.
 layer_state_t default_layer_state_set_user(layer_state_t state) {
     update_index_shift_for(get_highest_layer(state));
     return state;
@@ -345,8 +345,8 @@ const char chordal_hold_layout[MATRIX_ROWS][MATRIX_COLS] PROGMEM = LAYOUT(
 const uint16_t PROGMEM encoder_map[][NUM_ENCODERS][NUM_DIRECTIONS] = {
     [_QWERTY]  = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
     [_COLEMAK] = { ENCODER_CCW_CW(KC_VOLD, KC_VOLU), ENCODER_CCW_CW(MS_WHLU, MS_WHLD) },
-    [_QW_SFT]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
-    [_DH_SFT]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
+    [_QW_PLN]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
+    [_DH_PLN]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_OPT_DH]  = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },
     [_NAV]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(KC_MRWD, KC_MFFD) },
     [_SYM]     = { ENCODER_CCW_CW(_______, _______), ENCODER_CCW_CW(_______, _______) },

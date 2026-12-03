@@ -46,6 +46,10 @@ parse_config:
     CMD_E: {t: E, h: Cmd, type: mod}
     OPT_I: {t: I, h: Opt, type: mod}
     CTL_O: {t: O, h: Ctrl, type: mod}
+    SHFT_F: {t: F, h: Shift, type: mod}
+    SHFT_J: {t: J, h: Shift, type: mod}
+    SHFT_T: {t: T, h: Shift, type: mod}
+    SHFT_N: {t: N, h: Shift, type: mod}
     KC_LCTL: {t: Ctrl, type: mod}
     KC_LOPT: {t: Opt, type: mod}
     KC_LCMD: {t: Cmd, type: mod}
