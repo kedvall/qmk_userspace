@@ -30,12 +30,13 @@ enum layers {
 
 // The thumbs, the same on both bases. Flow Tap (config.h) makes Space a plain Space mid-typing, so it doesn't wait
 // for the key to come up. The others don't get that: a symbol or digit right after a letter still needs the hold.
-#define ESC_MED LT(_MEDIA, KC_ESC)
-#define SPC_NAV LT(_NAV, KC_SPC)
-#define TAB_MOU LT(_MOUSE, KC_TAB)
-#define ENT_SYM LT(_SYM, KC_ENT)
-#define BSP_NUM LT(_NUM, KC_BSPC)
-#define DEL_FUN LT(_FUN, KC_DEL)
+// The taps are Miryoku's mirrored, for Space under the right thumb; the layers stay on Miryoku's thumbs.
+#define DEL_MED LT(_MEDIA, KC_DEL)
+#define BSP_NAV LT(_NAV, KC_BSPC)
+#define ENT_MOU LT(_MOUSE, KC_ENT)
+#define TAB_SYM LT(_SYM, KC_TAB)
+#define SPC_NUM LT(_NUM, KC_SPC)
+#define ESC_FUN LT(_FUN, KC_ESC)
 // The bottom-row pinkies hold BUTTON
 #define Z_BTN   LT(_BUTTON, KC_Z)
 #define SLS_BTN LT(_BUTTON, KC_SLSH)
@@ -120,7 +121,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
  * |Shift | Z Btn|   X  |   C  |   V  |   B  |-------|    |-------|   N  |   M  |   ,  |   .  | / Btn|Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      | Esc  |Space | / Tab  /       \Enter \  | Bspc | Del  |      |      |
+ *            |      |      | Del  | Bspc | /Enter /       \ Tab  \  |Space | Esc  |      |      |
  *            |      |      |MEDIA | NAV  |/ MOUSE/         \ SYM  \ | NUM  | FUN  |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
@@ -129,7 +130,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     VOICE,   KC_Q,    KC_W,    KC_E,    KC_R,    KC_T,                        KC_Y,    KC_U,    KC_I,    KC_O,    KC_P,    CPY_OUT,
     CLD_VOX, CTL_A,   OPT_S,   CMD_D,   SHFT_F,  KC_G,                        KC_H,    SHFT_J,  CMD_K,   OPT_L,   CTL_SCN, KC_QUOT,
     KC_LSFT, Z_BTN,   KC_X,    KC_C,    KC_V,    KC_B,    KC_MUTE,   KC_MPLY, KC_N,    KC_M,    KC_COMM, KC_DOT,  SLS_BTN, KC_RSFT,
-                      XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, TAB_MOU,   ENT_SYM, BSP_NUM, DEL_FUN, XXXXXXX, XXXXXXX
+                      XXXXXXX, XXXXXXX, DEL_MED, BSP_NAV, ENT_MOU,   TAB_SYM, SPC_NUM, ESC_FUN, XXXXXXX, XXXXXXX
 ),
 /*
  * COLEMAK - the DH variant: D and H move off the inner column to the bottom row, so the index fingers curl down
@@ -143,7 +144,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
  * |------+------+------+------+------+------| Mute  |    | Play  |------+------+------+------+------+------|
  * |Shift | Z Btn|   X  |   C  |   D  |   V  |-------|    |-------|   K  |   H  |   ,  |   .  | / Btn|Shift |
  * `-----------------------------------------/       /     \      \-----------------------------------------'
- *            |      |      | Esc  |Space | / Tab  /       \Enter \  | Bspc | Del  |      |      |
+ *            |      |      | Del  | Bspc | /Enter /       \ Tab  \  |Space | Esc  |      |      |
  *            |      |      |MEDIA | NAV  |/ MOUSE/         \ SYM  \ | NUM  | FUN  |      |      |
  *            `----------------------------------'           '------''---------------------------'
  */
@@ -152,7 +153,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
     VOICE,   KC_Q,    KC_W,    KC_F,    KC_P,    KC_B,                        KC_J,    KC_L,    KC_U,    KC_Y,    KC_QUOT, CPY_OUT,
     CLD_VOX, CTL_A,   OPT_R,   CMD_S,   SHFT_T,  KC_G,                        KC_M,    SHFT_N,  CMD_E,   OPT_I,   CTL_O,   SCRNSHT,
     KC_LSFT, Z_BTN,   KC_X,    KC_C,    KC_D,    KC_V,    KC_MUTE,   KC_MPLY, KC_K,    KC_H,    KC_COMM, KC_DOT,  SLS_BTN, KC_RSFT,
-                      XXXXXXX, XXXXXXX, ESC_MED, SPC_NAV, TAB_MOU,   ENT_SYM, BSP_NUM, DEL_FUN, XXXXXXX, XXXXXXX
+                      XXXXXXX, XXXXXXX, DEL_MED, BSP_NAV, ENT_MOU,   TAB_SYM, SPC_NUM, ESC_FUN, XXXXXXX, XXXXXXX
 ),
 /*
  * TAP - plain QWERTY, every key a plain tap: no home-row mods, no layers. For games, which bind keys by their QWERTY
@@ -179,7 +180,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       _______, _______, _______, _______, _______,   _______, _______, _______, _______, _______
 ),
 /*
- * SYM - hold Enter. Every key is the one in the same place on NUM with Shift held, except the ( ) thumbs. Ctrl-B
+ * SYM - hold Tab. Every key is the one in the same place on NUM with Shift held, except the ( ) thumbs. Ctrl-B
  * (herdr) is the right pinky held + B.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
@@ -201,7 +202,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, KC_LPRN, KC_RPRN, KC_UNDS,   SYM_HLD, XXXXXXX, XXXXXXX, XXXXXXX, XXXXXXX
 ),
 /*
- * NUM - hold Bspc. A numpad for the left hand, with . 0 - on the left thumbs.
+ * NUM - hold Space. A numpad for the left hand, with . 0 - on the left thumbs.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
  * |------+------+------+------+------+------|                    |------+------+------+------+------+------|
@@ -222,7 +223,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, KC_DOT,  KC_0,    KC_MINS,   XXXXXXX, NUM_HLD, XXXXXXX, XXXXXXX, XXXXXXX
 ),
 /*
- * NAV - hold Space: arrows on the right hand's four home keys, line and page movement below, Caps left of the arrows
+ * NAV - hold Bspc: arrows on the right hand's four home keys, line and page movement below, Caps left of the arrows
  * (tap for Caps Word, double-tap for Caps Lock; a tap while Caps Lock is on turns it off). Above: Copy, Paste, Undo
  * (Shift + Undo is Redo), and JetBrains' next/previous change over ↓/↑. The right thumbs keep Enter, Bspc and Del. On
  * the left: Miryoku's extras (see the top of the file).
@@ -246,7 +247,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, XXXXXXX, NAV_HLD, XXXXXXX,   KC_ENT,  KC_BSPC, KC_DEL,  XXXXXXX, XXXXXXX
 ),
 /*
- * FUN - hold Del. F-keys for the left hand, laid out like NUM's numpad (F10-F12 where NUM has ` ; [), with Print
+ * FUN - hold Esc. F-keys for the left hand, laid out like NUM's numpad (F10-F12 where NUM has ` ; [), with Print
  * Screen, Scroll Lock and Pause beside them; App, Space and Tab on the left thumbs.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |
@@ -268,7 +269,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, KC_APP,  KC_SPC,  KC_TAB,    XXXXXXX, XXXXXXX, FUN_HLD, XXXXXXX, XXXXXXX
 ),
 /*
- * MEDIA - hold Esc: RGB on top, volume and tracks on the home row, Stop/Play/Mute on the right thumbs, and the
+ * MEDIA - hold Del: RGB on top, volume and tracks on the home row, Stop/Play/Mute on the right thumbs, and the
  * screenshot key where COLEMAK has it, so QWERTY gets it too. Shift + an RGB key runs it backwards. Prev/Next are
  * the macOS media keys: tap to skip, hold to seek (the other kind seeks in Spotify on local files).
  * ,-----------------------------------------.                    ,-----------------------------------------.
@@ -291,7 +292,7 @@ const uint16_t PROGMEM keymaps[][MATRIX_ROWS][MATRIX_COLS] = {
                       XXXXXXX, XXXXXXX, MED_HLD, XXXXXXX, XXXXXXX,   KC_MSTP, KC_MPLY, KC_MUTE, XXXXXXX, XXXXXXX
 ),
 /*
- * MOUSE - hold Tab: the pointer on the right hand's home keys, the scroll wheel below, buttons on the right thumbs
+ * MOUSE - hold Enter: the pointer on the right hand's home keys, the scroll wheel below, buttons on the right thumbs
  * (right, left, middle click), clipboard above.
  * ,-----------------------------------------.                    ,-----------------------------------------.
  * |      |      |      |      |      |      |                    |      |      |      |      |      |      |

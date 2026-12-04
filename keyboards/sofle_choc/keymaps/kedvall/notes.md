@@ -55,7 +55,7 @@ Shift + Cmd works on the code, Ctrl + Cmd jumps somewhere or acts on the project
 
 ### Tool windows
 
-Digits are on NUM, so Cmd + a digit is: hold Bspc, hold Cmd on the right hand, digit on the left.
+Digits are on NUM, so Cmd + a digit is: hold Space, hold Cmd on the right hand, digit on the left.
 
 | Keys      | Window              | Keys      | Window    |
 |-----------|---------------------|-----------|-----------|
